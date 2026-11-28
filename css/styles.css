@@ -354,6 +354,10 @@ body[data-scene="work"] .game-room-hint {
   font-size: 0.875em;
 }
 
+.game-dialog .meta:last-child {
+  margin-bottom: 0;
+}
+
 .game-dialog a {
   color: #8fdc6a;
 }
