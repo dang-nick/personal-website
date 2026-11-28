@@ -7,7 +7,7 @@
 
   Every function takes a painter (from pixels.js) and the current frame
   number, which is used for small animations like twinkling stars. Rooms
-  also get stops: the x position of each sign or desk to draw.
+  also get stops: one { x, complete } per sign or desk to draw.
 */
 
 import { COLORS } from "./pixels.js";
@@ -159,7 +159,7 @@ export function drawAbout(paint, frame, stops) {
   paint.block(113, GROUND_Y - 1, 2, 1, SCENE_COLORS.desk);
   drawStandBag(paint, 142);
 
-  stops.forEach((x) => drawHoleSign(paint, x));
+  stops.forEach(({ x }) => drawHoleSign(paint, x));
 }
 
 function drawCloud(paint, x, y) {
@@ -366,19 +366,40 @@ export function drawProjects(paint, frame, stops) {
   drawBarrier(paint, 88, GROUND_Y);
   paint.sprite(CONE, 236, GROUND_Y - 8);
   paint.sprite(CONE, 246, GROUND_Y - 8);
-  stops.forEach((x) => drawSiteSign(paint, x));
+  stops.forEach(({ x, complete }) => drawSiteSign(paint, x, complete));
 }
 
-// A white site board on two posts, with an orange safety stripe on top.
-function drawSiteSign(paint, x) {
+// A green "DONE" stamp for finished projects ("g" is green in the palette).
+const DONE_STAMP = [
+  "gggggggggggggggggggg",
+  "g..................g",
+  "g.##..###.#..#.###.g",
+  "g.#.#.#.#.##.#.#...g",
+  "g.#.#.#.#.#.##.##..g",
+  "g.#.#.#.#.#..#.#...g",
+  "g.##..###.#..#.###.g",
+  "g..................g",
+  "gggggggggggggggggggg",
+].map((row) => row.replaceAll("#", "g"));
+
+/*
+  A white site board on two posts, with an orange safety stripe on top.
+  Unfinished projects show two lines of "writing"; finished ones are
+  stamped DONE.
+*/
+function drawSiteSign(paint, x, complete) {
   const { block } = paint;
   block(x - 9, GROUND_Y - 16, 2, 16, COLORS.cable); // posts
   block(x + 7, GROUND_Y - 16, 2, 16, COLORS.cable);
   block(x - 12, GROUND_Y - 30, 24, 16, SCENE_COLORS.concreteDark); // edge
   block(x - 11, GROUND_Y - 29, 22, 14, COLORS.dust);
   for (let i = 0; i < 22; i += 4) block(x - 11 + i, GROUND_Y - 29, 2, 3, COLORS.orange);
-  block(x - 8, GROUND_Y - 23, 16, 1, SCENE_COLORS.concrete);
-  block(x - 8, GROUND_Y - 20, 11, 1, SCENE_COLORS.concrete);
+  if (complete) {
+    paint.sprite(DONE_STAMP, x - 10, GROUND_Y - 25);
+  } else {
+    block(x - 8, GROUND_Y - 23, 16, 1, SCENE_COLORS.concrete);
+    block(x - 8, GROUND_Y - 20, 11, 1, SCENE_COLORS.concrete);
+  }
 }
 
 function drawDuskSky(paint, frame) {
@@ -536,7 +557,7 @@ export function drawWork(paint, frame, stops) {
     block(x + ((x / 4) % 2) * 2, GROUND_Y + 4 + ((x / 4) % 3) * 4, 1, 1, SCENE_COLORS.carpetDark);
   }
 
-  stops.forEach((x) => drawDesk(paint, frame, x - 12));
+  stops.forEach(({ x }) => drawDesk(paint, frame, x - 12));
   paint.sprite(PLANT, 6, GROUND_Y - 12);
   drawWaterCooler(paint, 236);
   drawClock(paint, 234, 20);

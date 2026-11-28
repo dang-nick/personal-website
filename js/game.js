@@ -241,6 +241,7 @@ function startGame() {
     return items.map((item, i) => ({
       x: fixed[i] ?? Math.round(STOPS_START + gap * (i + 0.5)),
       item,
+      complete: item.hasAttribute("data-complete"),
     }));
   }
 
@@ -445,7 +446,7 @@ function startGame() {
       back.block(0, 0, WIDTH, HEIGHT, "#000");
       return;
     }
-    SCENERY[scene](back, frame, stops.map((stop) => stop.x));
+    SCENERY[scene](back, frame, stops);
     drawArrows();
     drawPlayer();
     // Pipes go on top, so the player is hidden while inside one.
