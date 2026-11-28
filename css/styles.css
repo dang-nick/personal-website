@@ -41,6 +41,13 @@
   }
 }
 
+/* Arcade font, only used on the "under construction" sign. */
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("../fonts/press-start-2p.woff2") format("woff2");
+  font-display: swap;
+}
+
 /* 2. Base elements ----------------------------------------------------- */
 *,
 *::before,
@@ -350,9 +357,10 @@ details[open] .toggle-icon {
   padding-bottom: 1.5rem;
 }
 
-/* Unfinished project: an animated construction scene fills the block,
-   with the project name on top like the score in an arcade game.
-   The scene is always a night sky, so the sign uses fixed light colors. */
+/* Unfinished project: a pixel-art construction scene (drawn by
+   js/construction.js) fills the block, with the project name on top like
+   the score in an arcade game. The scene is always a night sky, so the
+   sign uses fixed light colors. */
 .project-list > .wip-project {
   position: relative;
   padding: 1.5rem 0;
@@ -361,30 +369,31 @@ details[open] .toggle-icon {
 .wip-scene {
   display: block;
   width: 100%;
-  height: auto;
+  aspect-ratio: 128 / 72; /* same shape as the canvas */
   border-radius: 8px;
+  background: #0b0b14;
+  image-rendering: pixelated; /* keep pixels as sharp blocks when scaled up */
 }
 
 .wip-sign {
   position: absolute;
-  top: 2.25rem;
-  left: 1rem;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  top: calc(1.5rem + 0.875rem);
+  left: 0.875rem;
+  font-family: "Press Start 2P", ui-monospace, monospace;
   text-transform: uppercase;
+  line-height: 1.6;
 }
 
 .wip-sign h3 {
-  margin: 0;
+  margin: 0 0 0.25rem;
   color: #e8ece9;
-  font-size: clamp(0.8125rem, 2.5vw, 1rem);
-  letter-spacing: 0.04em;
+  font-size: clamp(0.625rem, 2.2vw, 0.875rem);
 }
 
 .wip-sign p {
   margin: 0;
-  color: #f2c230;
-  font-size: clamp(0.6875rem, 2vw, 0.8125rem);
-  letter-spacing: 0.08em;
+  color: #f5c51b;
+  font-size: clamp(0.5rem, 1.6vw, 0.625rem);
 }
 
 /* Work history: dates sit in a left column on wider screens. */
