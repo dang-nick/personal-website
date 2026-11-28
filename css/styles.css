@@ -295,6 +295,12 @@ body.game-on .site-footer .container {
   font-size: calc(6 * var(--px));
 }
 
+/* The office wall is light, so its hint text is dark to stay readable. */
+body[data-scene="work"] .game-room-hint {
+  color: #1d2433;
+  text-shadow: none;
+}
+
 .pipe-label {
   position: absolute;
   left: calc(var(--x) * var(--px));
