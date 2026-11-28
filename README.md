@@ -16,7 +16,7 @@ Plain HTML and CSS. No framework, no build step, no JavaScript.
 
 **Preview locally:** run `python3 -m http.server` in this folder and open http://localhost:8000.
 
-**Editing content:** HTML comments in `index.html` show where to add a project or job. Copy an existing `<li>` block and change the text.
+**Editing content:** HTML comments in `index.html` show where to add a project or job. Copy an existing `<li>` block and change the text. Projects open on click using the built-in `<details>` element. For an unfinished project, keep the "In progress" badge (the little hammer); delete it when the project is done.
 
 **Hosting:** GitHub Pages serves the repository root. In repo Settings > Pages, choose "Deploy from a branch" and select `main` / `/ (root)`.
 ## Agent skills for designing this site

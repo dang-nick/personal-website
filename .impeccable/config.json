@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-28T21:29:34.999Z",
+        "reason": "agent triage: project li has padding 0 but its summary child carries 1.5rem vertical padding; only a top divider border, no side borders"
+      }
+    ]
+  }
+}

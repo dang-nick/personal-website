@@ -4,7 +4,7 @@
   1. Colors (light and dark)
   2. Base elements
   3. Layout: header, main, footer
-  4. Page pieces: home, project and work lists
+  4. Page pieces: intro, project and work lists
   5. Accessibility helpers
 */
 
@@ -18,12 +18,16 @@
   --color-accent: #2a5b8c;
   --color-on-accent: #ffffff; /* text on top of the accent color */
   --color-line: #e0e3dd;
+  --color-wip: #8a5c00; /* construction amber, only for "In progress" badges */
 
   --max-width: 42rem;
   --space: 1.5rem;
 
   /* A quick-start, soft-finish curve for small interactions. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Lets newer browsers animate to "height: auto" (used by the projects). */
+  interpolate-size: allow-keywords;
 }
 
 /* Dark mode follows the visitor's system setting. */
@@ -35,6 +39,7 @@
     --color-accent: #8ab8e6;
     --color-on-accent: #141815;
     --color-line: #2a302c;
+    --color-wip: #e3b341;
   }
 }
 
@@ -213,6 +218,23 @@ main {
   }
 }
 
+/* Page entrance: the intro fades up one line after another.
+   Delays are uneven on purpose; even steps feel mechanical. */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.intro > * {
+  animation: enter 600ms var(--ease-out) both;
+}
+
+.intro > :nth-child(2) { animation-delay: 70ms; }
+.intro > :nth-child(3) { animation-delay: 130ms; }
+.intro > :nth-child(4) { animation-delay: 180ms; }
+
 /* Projects and work history share the same list style. */
 .entry-list > li {
   padding: 1.5rem 0;
@@ -237,6 +259,161 @@ main {
 
 .work-list .meta {
   margin-bottom: 0.25rem;
+}
+
+/* Projects: each one is a <details> that opens on click. */
+.project-list > li {
+  padding: 0;
+}
+
+.project-list summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem 0;
+  cursor: pointer;
+  list-style: none; /* hide the default triangle */
+}
+
+.project-list summary::-webkit-details-marker {
+  display: none; /* hide the triangle in Safari */
+}
+
+.project-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.project-title h3 {
+  margin: 0;
+  transition: color 150ms ease;
+}
+
+.summary-line {
+  display: block;
+  color: var(--color-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-list summary:hover h3 {
+    color: var(--color-accent);
+  }
+}
+
+/* A plus sign drawn with two lines. It turns into an × when open. */
+.toggle-icon {
+  position: relative;
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.25rem;
+  color: var(--color-muted);
+  transition: transform 250ms var(--ease-out);
+}
+
+.toggle-icon::before,
+.toggle-icon::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1.5px;
+  background: currentColor;
+}
+
+.toggle-icon::after {
+  transform: rotate(90deg);
+}
+
+details[open] .toggle-icon {
+  transform: rotate(45deg);
+}
+
+/* Smoothly open and close the hidden part. Browsers that don't support
+   this still work; the details just appear without animating. */
+.project-list details::details-content {
+  block-size: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    block-size 300ms var(--ease-out),
+    opacity 200ms ease,
+    content-visibility 300ms allow-discrete;
+}
+
+.project-list details[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+
+.details-body {
+  padding-bottom: 1.5rem;
+}
+
+/* "In progress" badge with a little hammer that taps a nail.
+   It taps twice, then rests, so it doesn't distract while reading. */
+.wip-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.625rem 0.125rem 0.375rem;
+  border: 1px solid var(--color-wip);
+  border-radius: 999px;
+  color: var(--color-wip);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wip-hammer {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  overflow: visible;
+}
+
+.wip-head {
+  fill: currentColor;
+  stroke: none;
+}
+
+.wip-board,
+.wip-nail {
+  stroke: var(--color-muted);
+}
+
+.wip-tool {
+  transform-box: view-box;
+  transform-origin: 21px 12px; /* swing from the end of the handle */
+  transform: rotate(25deg);
+  animation: hammer 2.6s infinite;
+}
+
+.wip-sparks {
+  opacity: 0;
+  stroke-width: 1.5;
+  animation: sparks 2.6s infinite;
+}
+
+/* Swings speed up on the way down (ease-in) and ease off on the way up. */
+@keyframes hammer {
+  0%   { transform: rotate(25deg); animation-timing-function: ease-in; }
+  12%  { transform: rotate(0deg);  animation-timing-function: var(--ease-out); }
+  24%  { transform: rotate(25deg); animation-timing-function: ease-in; }
+  36%  { transform: rotate(0deg);  animation-timing-function: var(--ease-out); }
+  50%,
+  100% { transform: rotate(25deg); }
+}
+
+/* A quick flash each time the hammer lands. */
+@keyframes sparks {
+  0%, 11%, 18%, 35%, 42%, 100% { opacity: 0; }
+  12%, 36% { opacity: 1; }
 }
 
 /* Work history: dates sit in a left column on wider screens. */
@@ -275,5 +452,24 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .button:active {
     transform: none;
+  }
+
+  .intro > * {
+    animation-name: fade;
+  }
+
+  .wip-tool,
+  .wip-sparks {
+    animation: none;
+  }
+
+  .toggle-icon {
+    transition: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
   }
 }

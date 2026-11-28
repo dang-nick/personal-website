@@ -29,7 +29,7 @@
   <main id="main" class="container">
 
     <!-- About ---------------------------------------------------------- -->
-    <section aria-label="About">
+    <section class="intro" aria-label="About">
       <h1>Nicholas Dang</h1>
       <p class="tagline">Building software to solve problems.</p>
 
@@ -44,30 +44,70 @@
     </section>
 
     <!-- Projects -------------------------------------------------------
-      One <li> per project. Copy a block to add another.
-      Keep each description to one or two plain sentences:
-      what it does and what problem it solves.
+      Each project is a <details> element: the <summary> is always shown,
+      and the rest appears when the visitor clicks it. No JavaScript needed.
+      To add a project, copy one <li> block and change the text.
+      Still building it? Keep the "In progress" badge. Done? Delete the badge.
     -->
     <section id="projects" class="section">
       <h2>Projects</h2>
-      <p class="section-intro">Things I've built on my own time.</p>
+      <p class="section-intro">Things I've built on my own time. Click one for details.</p>
 
-      <ul class="entry-list">
+      <ul class="entry-list project-list">
         <li>
-          <h3>Personal website</h3>
-          <p>The site you're reading. Plain HTML and CSS, no build step, light and dark mode.</p>
-          <p class="meta">HTML, CSS</p>
-          <p class="entry-links">
-            <a href="https://github.com/dang-nick/personal-website">Source code</a>
-          </p>
+          <details>
+            <summary>
+              <span class="summary-text">
+                <span class="project-title">
+                  <h3>Personal website</h3>
+                  <span class="wip-badge">
+                    <svg class="wip-hammer" viewBox="0 0 24 24" aria-hidden="true">
+                      <line class="wip-board" x1="2" y1="21.5" x2="22" y2="21.5" />
+                      <line class="wip-nail" x1="7" y1="18.5" x2="7" y2="21.5" />
+                      <g class="wip-sparks">
+                        <line x1="4" y1="18" x2="2.5" y2="16.5" />
+                        <line x1="10" y1="18" x2="11.5" y2="16.5" />
+                      </g>
+                      <g class="wip-tool">
+                        <line class="wip-handle" x1="9" y1="12" x2="21" y2="12" />
+                        <path class="wip-head" d="M4.5 17.5h5V10L8.5 7h-3l-1 3z" />
+                      </g>
+                    </svg>
+                    In progress
+                  </span>
+                </span>
+                <span class="summary-line">The site you're reading.</span>
+              </span>
+              <span class="toggle-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="details-body">
+              <p>I wanted a site that loads instantly and whose code anyone can read. It's one HTML file and one CSS file, with no framework or build step, and it follows your system's light or dark mode.</p>
+              <p class="meta">HTML, CSS</p>
+              <p class="entry-links">
+                <a href="https://github.com/dang-nick/personal-website">Source code</a>
+              </p>
+            </div>
+          </details>
         </li>
         <li>
-          <h3>Project name</h3>
-          <p>What it does, and the problem it solves, in one sentence.</p>
-          <p class="meta">Language, framework</p>
-          <p class="entry-links">
-            <a href="https://github.com/dang-nick">Source code</a>
-          </p>
+          <details>
+            <summary>
+              <span class="summary-text">
+                <span class="project-title">
+                  <h3>Project name</h3>
+                </span>
+                <span class="summary-line">What it does, in one short sentence.</span>
+              </span>
+              <span class="toggle-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="details-body">
+              <p>The problem it solves, how it works, and what you learned building it.</p>
+              <p class="meta">Language, framework</p>
+              <p class="entry-links">
+                <a href="https://github.com/dang-nick">Source code</a>
+              </p>
+            </div>
+          </details>
         </li>
       </ul>
     </section>
