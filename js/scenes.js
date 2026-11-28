@@ -254,32 +254,32 @@ function drawTeeMarker(paint, x) {
 */
 function drawStandBag(paint, x) {
   const { block, line } = paint;
-  const height = 20;
-  const lean = 7; // how far the top of the bag tips back
+  const height = 11; // about chest-high on the player
+  const lean = 4; // how far the top of the bag tips back
   const top = GROUND_Y - height;
   const topX = x - lean; // left edge of the bag's top
 
   // Legs, from high on the bag down to the ground behind it
-  line(topX + 1, top + 4, x - 13, GROUND_Y - 1, COLORS.boot);
-  line(topX + 3, top + 5, x - 9, GROUND_Y - 1, COLORS.boot);
+  line(topX + 1, top + 3, x - 8, GROUND_Y - 1, COLORS.boot);
+  line(topX + 2, top + 3, x - 6, GROUND_Y - 1, COLORS.boot);
 
-  // Clubs: grey shafts with a head on each (driver, iron, wedge)
-  line(topX + 1, top, topX - 1, top - 4, COLORS.cable);
-  line(topX + 2, top, topX + 2, top - 5, COLORS.cable);
-  line(topX + 3, top, topX + 5, top - 3, COLORS.cable);
-  block(topX - 3, top - 6, 3, 2, COLORS.boot);
-  block(topX + 2, top - 6, 2, 1, COLORS.dustShade);
-  block(topX + 5, top - 4, 2, 1, COLORS.dustShade);
+  // Clubs: short grey shafts with a head on each (driver, iron, wedge)
+  block(topX, top - 2, 1, 2, COLORS.cable);
+  block(topX + 2, top - 3, 1, 3, COLORS.cable);
+  block(topX + 3, top - 2, 1, 2, COLORS.cable);
+  block(topX - 1, top - 3, 2, 1, COLORS.boot);
+  block(topX + 2, top - 4, 2, 1, COLORS.dustShade);
+  block(topX + 3, top - 3, 2, 1, COLORS.dustShade);
 
   // The bag, one row at a time, tipping further back toward the top
   for (let i = 0; i < height; i++) {
     const left = x - Math.round((i * lean) / height);
-    block(left, GROUND_Y - 1 - i, 5, 1, SCENE_COLORS.bag);
-    block(left + 4, GROUND_Y - 1 - i, 1, 1, SCENE_COLORS.bagShade);
+    block(left, GROUND_Y - 1 - i, 4, 1, SCENE_COLORS.bag);
+    block(left + 3, GROUND_Y - 1 - i, 1, 1, SCENE_COLORS.bagShade);
   }
-  block(topX, top, 5, 1, COLORS.boot); // top rim
-  block(x - 4, GROUND_Y - 12, 5, 2, SCENE_COLORS.teeBlue); // stripe
-  block(x, GROUND_Y - 2, 5, 2, COLORS.boot); // base
+  block(topX, top, 4, 1, COLORS.boot); // top rim
+  block(x - 2, GROUND_Y - 7, 4, 1, SCENE_COLORS.teeBlue); // stripe
+  block(x, GROUND_Y - 1, 4, 1, COLORS.boot); // base
 }
 
 /*
