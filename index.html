@@ -13,6 +13,7 @@
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/styles.css">
   <script type="module" src="js/construction.js"></script>
+  <script type="module" src="js/game.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -20,17 +21,70 @@
   <header class="site-header">
     <nav class="site-nav container" aria-label="Main">
       <ul>
+        <li><a href="#about">About</a></li>
         <li><a href="#projects">Projects</a></li>
         <li><a href="#work">Work</a></li>
         <li><a href="https://www.linkedin.com/in/nicholasvdang/">LinkedIn</a></li>
+        <!-- Shown by js/game.js: switches between the game and the plain page. -->
+        <li><button class="mode-toggle" type="button" hidden>Play the game</button></li>
       </ul>
     </nav>
   </header>
 
+  <!-- The game ---------------------------------------------------------
+    A small platform game (js/game.js) that replaces the nav: each pipe
+    leads to one section of the page below. It stays hidden without
+    JavaScript, so everyone still gets the plain page.
+    --x and --y place a label in canvas pixels (the canvas is 256 x 144).
+  -->
+  <section class="game" aria-label="Game: walk to a pipe to open About, Projects or Work" hidden>
+    <div class="game-stage">
+      <canvas class="game-canvas" width="256" height="144" aria-hidden="true"></canvas>
+
+      <div class="game-text" data-scene-text="landing">
+        <p class="game-title">Nicholas Dang</p>
+        <p class="game-subtitle">Pick a pipe</p>
+        <span class="pipe-label" style="--x: 64; --y: 76">About</span>
+        <span class="pipe-label" style="--x: 128; --y: 68">Projects</span>
+        <span class="pipe-label" style="--x: 192; --y: 76">Work</span>
+      </div>
+
+      <div class="game-text" data-scene-text="room" hidden>
+        <p class="game-title game-room-name"></p>
+        <p class="game-subtitle">Read below</p>
+        <span class="pipe-label" style="--x: 216; --y: 76">Exit</span>
+      </div>
+
+      <p class="game-loading" hidden>Loading</p>
+    </div>
+
+    <p class="game-help help-keys">
+      <kbd>A</kbd> <kbd>D</kbd> move · <kbd>W</kbd> or <kbd>Space</kbd> jump ·
+      stand on a pipe and press <kbd>S</kbd> to go in · <kbd>Esc</kbd> back to start
+    </p>
+    <p class="game-help help-touch">Stand on a pipe and press ▼ to go in.</p>
+
+    <!-- Touch buttons for phones and tablets. Hidden from screen readers,
+         which use the keyboard or the plain version instead. -->
+    <div class="touch-controls" aria-hidden="true">
+      <div class="touch-pad">
+        <button type="button" tabindex="-1" data-action="left">◀</button>
+        <button type="button" tabindex="-1" data-action="right">▶</button>
+      </div>
+      <div class="touch-pad">
+        <button type="button" tabindex="-1" data-action="down">▼</button>
+        <button type="button" tabindex="-1" data-action="jump">A</button>
+      </div>
+    </div>
+
+    <!-- Read out by screen readers when you enter a room. -->
+    <p class="game-status visually-hidden" aria-live="polite"></p>
+  </section>
+
   <main id="main" class="container">
 
     <!-- About ---------------------------------------------------------- -->
-    <section class="intro" aria-label="About">
+    <section id="about" class="intro" aria-label="About">
       <h1>Nicholas Dang</h1>
       <p class="tagline">Building software to solve problems.</p>
 

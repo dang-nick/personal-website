@@ -5,7 +5,8 @@
   2. Base elements
   3. Layout: header, main, footer
   4. Page pieces: intro, project and work lists
-  5. Accessibility helpers
+  5. The game
+  6. Accessibility helpers
 */
 
 /* 1. Colors ------------------------------------------------------------
@@ -41,7 +42,7 @@
   }
 }
 
-/* Arcade font, only used on the "under construction" sign. */
+/* Arcade font, used for the game and the "under construction" sign. */
 @font-face {
   font-family: "Press Start 2P";
   src: url("../fonts/press-start-2p.woff2") format("woff2");
@@ -405,7 +406,216 @@ details[open] .toggle-icon {
   }
 }
 
-/* 5. Accessibility helpers ---------------------------------------------- */
+/* 5. The game ------------------------------------------------------------
+   With JavaScript on, <body> gets the class "game-on" and a data-scene
+   ("landing", "about", "projects" or "work"). Only the section for the
+   current room is shown, below the game. */
+body.game-on main {
+  padding-top: 2rem;
+}
+
+/* Line the nav and footer up with the wider game. */
+body.game-on .site-nav,
+body.game-on .site-footer .container {
+  max-width: 60rem;
+}
+
+body.game-on main > section {
+  display: none;
+}
+
+body.game-on[data-scene="about"] #about,
+body.game-on[data-scene="projects"] #projects,
+body.game-on[data-scene="work"] #work {
+  display: block;
+  margin-top: 0;
+}
+
+.game {
+  max-width: 60rem;
+  margin-inline: auto;
+  padding-inline: var(--space);
+}
+
+/* container-type lets the text inside size itself to the game's width,
+   so labels stay lined up with the pipes at any screen size. */
+.game-stage {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.game-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 256 / 144; /* same shape as the canvas */
+  background: #0b0b14;
+  image-rendering: pixelated;
+}
+
+/* Text drawn over the game. --px is one canvas pixel. */
+.game-text,
+.game-loading {
+  --px: calc(100cqw / 256);
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  pointer-events: none;
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  text-transform: uppercase;
+  line-height: 1;
+  color: #e8ece9;
+  text-shadow: var(--px) var(--px) 0 #000;
+}
+
+.game-text[hidden],
+.game-loading[hidden] {
+  display: none;
+}
+
+.game-title,
+.game-subtitle {
+  position: absolute;
+  inset-inline: 0;
+  margin: 0;
+  text-align: center;
+}
+
+.game-title {
+  top: calc(12 * var(--px));
+  color: #f5c51b;
+  font-size: calc(10 * var(--px));
+}
+
+.game-subtitle {
+  top: calc(28 * var(--px));
+  font-size: calc(6 * var(--px));
+}
+
+.pipe-label {
+  position: absolute;
+  left: calc(var(--x) * var(--px));
+  top: calc(var(--y) * var(--px));
+  translate: -50% 0;
+  font-size: calc(8 * var(--px));
+}
+
+/* The black screen between scenes. The dots appear one at a time. */
+.game-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  font-size: calc(8 * var(--px));
+}
+
+.game-loading::after {
+  content: "...";
+  animation: loading-dots 900ms steps(4, jump-none) infinite;
+}
+
+@keyframes loading-dots {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.game-help {
+  margin: 0.75rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+kbd {
+  padding: 0 0.3em;
+  border: 1px solid var(--color-line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+}
+
+/* Touch buttons only appear on phones and tablets. */
+.help-touch,
+.touch-controls {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .help-keys {
+    display: none;
+  }
+
+  .help-touch {
+    display: block;
+  }
+
+  .touch-controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1rem;
+  }
+}
+
+.touch-pad {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* Chunky arcade buttons. They press down 3px while held. */
+.touch-pad button {
+  width: 4rem;
+  height: 4rem;
+  border: 0;
+  border-radius: 50%;
+  background: #f5c51b;
+  box-shadow: 0 3px 0 #a8520c;
+  color: #141815;
+  font: 1.125rem "Press Start 2P", ui-monospace, monospace;
+  touch-action: none; /* no scrolling or zooming from the buttons */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none; /* no long-press menu on iOS */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.touch-pad button[data-pressed] {
+  translate: 0 3px;
+  box-shadow: none;
+}
+
+/* The switch between the game and the plain page, styled like a nav link. */
+.mode-toggle {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mode-toggle:hover {
+    color: var(--color-text);
+  }
+}
+
+/* 6. Accessibility helpers ---------------------------------------------- */
+
+/* Hidden on screen, but still read by screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 /* Hidden off-screen until a keyboard user presses Tab. */
 .skip-link {
@@ -440,6 +650,10 @@ details[open] .toggle-icon {
 
   .toggle-icon {
     transition: none;
+  }
+
+  .game-loading::after {
+    animation: none;
   }
 }
 

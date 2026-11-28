@@ -5,13 +5,17 @@ This is the source code for Nick's website. It is also an opportunity for me to 
 
 ## How the site is built
 
-Plain HTML and CSS. No framework, no build step, no JavaScript.
+Plain HTML, CSS and a little vanilla JavaScript. No framework, no build step.
+
+The home page is a small pixel-art game: walk with **A/D** (or arrow keys), jump with **W/Space**, stand on a pipe and press **S** (or down arrow) to go into About, Projects or Work. **Esc** returns to the start. Phones get on-screen buttons. The "Plain version" link in the nav turns the game off and shows the normal one-page site; the choice is remembered.
 
 | File | What it holds |
 | --- | --- |
 | `index.html` | The whole site: about, projects, work history |
 | `css/styles.css` | All styles. Colors are variables at the top; dark mode follows the system setting. |
 | `images/favicon.svg` | Browser tab icon |
+| `js/game.js` | The game: scenes, pipes, player movement, controls, and switching between game and plain mode |
+| `js/pixels.js` | Shared pixel art: colors, sprites (the builder, crane, pipes) and drawing helpers |
 | `js/construction.js` | Draws the pixel-art construction scene shown over unfinished projects |
 | `fonts/` | Press Start 2P arcade font for the scene's sign, plus its license (`OFL.txt`) |
 | `PRODUCT.md` | Who the site is for and the rules it follows (used by the Impeccable skill) |
@@ -19,6 +23,8 @@ Plain HTML and CSS. No framework, no build step, no JavaScript.
 **Preview locally:** run `python3 -m http.server` in this folder and open http://localhost:8000.
 
 **Editing content:** HTML comments in `index.html` show where to add a project or job. Copy an existing `<li>` block and change the text. Projects open on click using the built-in `<details>` element. An unfinished project uses the `wip-project` block, which shows an animated pixel-art construction scene. The scene is drawn by `js/construction.js`, where each sprite is a small picture typed out as text (one character per pixel); swap it for a normal project block when it's done.
+
+**Editing the game:** the content inside each room is the matching `<section>` in `index.html`, so editing text works the same in both modes. Pipe positions live in `LANDING_PIPES` and `ROOM_PIPES` near the top of `js/game.js`; if you move a pipe, update its label's `--x`/`--y` in `index.html` too.
 
 **Hosting:** GitHub Pages serves the repository root. In repo Settings > Pages, choose "Deploy from a branch" and select `main` / `/ (root)`.
 ## Agent skills for designing this site
