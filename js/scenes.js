@@ -71,6 +71,10 @@ const SCENE_COLORS = {
   water: "#4a90d9",
   signGreen: "#1f4a2c",
   cream: "#efe6c8",
+  teeBlue: "#1d47a3",
+  teeBlueDark: "#0f2a66",
+  bag: "#f2f2f2",
+  bagShade: "#c4c8cc",
 };
 
 const STARS = [
@@ -135,7 +139,7 @@ export function drawAbout(paint, frame, stops) {
   // trees on both sides. Each grass is a clearly different green.
   paint.block(0, 112, WIDTH, GROUND_Y - 112, SCENE_COLORS.rough);
   drawFairway(paint, 56, 120, 116);
-  drawBunker(paint, 148, 115);
+  drawBunker(paint, 126, 116);
   drawFlagGreen(paint, frame, 182, 114);
   [[0, "round"], [16, "pine"], [30, "round"], [222, "pine"], [236, "round"]].forEach(
     ([x, kind]) => (kind === "pine" ? drawPine(paint, x, 116) : drawRoundTree(paint, x, 116)),
@@ -148,6 +152,7 @@ export function drawAbout(paint, frame, stops) {
   drawTeeMarker(paint, 144);
   paint.block(126, GROUND_Y - 3, 2, 2, SCENE_COLORS.cloud);
   paint.block(126, GROUND_Y - 1, 2, 1, SCENE_COLORS.desk);
+  drawStandBag(paint, 168);
 
   stops.forEach((x) => drawHoleSign(paint, x));
 }
@@ -238,8 +243,43 @@ function drawTurfGround(paint) {
 
 // A blue ball-shaped tee marker (the back tees) sitting on the grass.
 function drawTeeMarker(paint, x) {
-  paint.block(x, GROUND_Y - 3, 3, 2, SCENE_COLORS.water);
-  paint.block(x, GROUND_Y - 1, 3, 1, COLORS.door);
+  paint.block(x, GROUND_Y - 4, 4, 3, SCENE_COLORS.teeBlue);
+  paint.block(x, GROUND_Y - 1, 4, 1, SCENE_COLORS.teeBlueDark);
+  paint.block(x + 1, GROUND_Y - 4, 1, 1, SCENE_COLORS.daySkyLow); // shine
+}
+
+/*
+  A golf stand bag: the bag leans back onto two thin legs, with club
+  heads sticking out of the top. x is the bottom of the bag.
+*/
+function drawStandBag(paint, x) {
+  const { block, line } = paint;
+  const height = 20;
+  const lean = 7; // how far the top of the bag tips back
+  const top = GROUND_Y - height;
+  const topX = x - lean; // left edge of the bag's top
+
+  // Legs, from high on the bag down to the ground behind it
+  line(topX + 1, top + 4, x - 13, GROUND_Y - 1, COLORS.boot);
+  line(topX + 3, top + 5, x - 9, GROUND_Y - 1, COLORS.boot);
+
+  // Clubs: grey shafts with a head on each (driver, iron, wedge)
+  line(topX + 1, top, topX - 1, top - 4, COLORS.cable);
+  line(topX + 2, top, topX + 2, top - 5, COLORS.cable);
+  line(topX + 3, top, topX + 5, top - 3, COLORS.cable);
+  block(topX - 3, top - 6, 3, 2, COLORS.boot);
+  block(topX + 2, top - 6, 2, 1, COLORS.dustShade);
+  block(topX + 5, top - 4, 2, 1, COLORS.dustShade);
+
+  // The bag, one row at a time, tipping further back toward the top
+  for (let i = 0; i < height; i++) {
+    const left = x - Math.round((i * lean) / height);
+    block(left, GROUND_Y - 1 - i, 5, 1, SCENE_COLORS.bag);
+    block(left + 4, GROUND_Y - 1 - i, 1, 1, SCENE_COLORS.bagShade);
+  }
+  block(topX, top, 5, 1, COLORS.boot); // top rim
+  block(x - 4, GROUND_Y - 12, 5, 2, SCENE_COLORS.teeBlue); // stripe
+  block(x, GROUND_Y - 2, 5, 2, COLORS.boot); // base
 }
 
 /*
