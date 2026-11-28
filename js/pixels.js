@@ -32,8 +32,6 @@ export const COLORS = {
   pipeLight: "#8fdc6a",
   pipeDark: "#1f6b2e",
   pipeEdge: "#0f3a18",
-  brick: "#1b2030",
-  mortar: "#12151f",
 };
 
 export const PALETTE = {

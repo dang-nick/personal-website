@@ -45,6 +45,26 @@ const SCENE_COLORS = {
   screen: "#5d8fc0",
   screenDark: "#22334a",
   chair: "#2b2b33",
+  daySky: "#2f6fb8",
+  daySkyMid: "#4a88cc",
+  daySkyLow: "#6ea6dd",
+  daySkyHaze: "#9cc8ea",
+  cloud: "#ffffff",
+  cloudShade: "#d6e6f5",
+  farHill: "#6fae5c",
+  tree: "#2e6b35",
+  treeDark: "#21502a",
+  rough: "#3f8f3f",
+  fairway: "#4fa64a",
+  fairwayDark: "#45983f",
+  fairwayLight: "#7cc96a",
+  puttingGreen: "#8fd16a",
+  sand: "#e8d9a0",
+  sandDark: "#cdbb7d",
+  flag: "#e0332f",
+  water: "#4a90d9",
+  signGreen: "#1f4a2c",
+  cream: "#efe6c8",
 };
 
 const STARS = [
@@ -60,7 +80,7 @@ function drawStars(paint, frame, stars) {
   });
 }
 
-// Grey stone blocks, used on the landing and in the About room.
+// Grey stone blocks, used on the landing.
 function drawStoneGround(paint) {
   const { block } = paint;
   block(0, GROUND_Y, WIDTH, HEIGHT - GROUND_Y, COLORS.ground);
@@ -72,6 +92,19 @@ function drawStoneGround(paint) {
   }
 }
 
+// A sky in horizontal bands, lighter toward the horizon. Where two bands
+// meet, a row of every-other pixels blends them, like old games did.
+// Each band is [top y, color]; the last one runs down to the ground.
+function drawSkyBands(paint, bands) {
+  bands.forEach(([top, color], i) => {
+    const bottom = bands[i + 1]?.[0] ?? GROUND_Y;
+    paint.block(0, top, WIDTH, bottom - top, color);
+    if (i > 0) {
+      for (let x = 0; x < WIDTH; x += 2) paint.block(x, top, 1, 1, bands[i - 1][1]);
+    }
+  });
+}
+
 /* ---- Landing: a night sky over stone ------------------------------ */
 
 export function drawLanding(paint, frame) {
@@ -80,28 +113,131 @@ export function drawLanding(paint, frame) {
   drawStoneGround(paint);
 }
 
-/* ---- About: an underground brick room ----------------------------- */
+/* ---- About: a golf course on a sunny day ------------------------- */
 
 export function drawAbout(paint, frame, stops) {
-  paint.block(0, 0, WIDTH, HEIGHT, COLORS.mortar);
-  for (let row = 0; row * 8 < GROUND_Y; row++) {
-    const offset = row % 2 === 0 ? 0 : 8;
-    for (let x = -offset; x < WIDTH; x += 16) {
-      paint.block(x, row * 8, 15, 7, COLORS.brick);
-    }
-  }
-  drawStoneGround(paint);
-  stops.forEach((x) => drawWoodSign(paint, x));
+  drawSkyBands(paint, [
+    [0, SCENE_COLORS.daySky],
+    [40, SCENE_COLORS.daySkyMid],
+    [70, SCENE_COLORS.daySkyLow],
+    [92, SCENE_COLORS.daySkyHaze],
+  ]);
+  [[6, 14], [198, 22], [146, 50], [62, 58]].forEach(([x, y]) => drawCloud(paint, x, y));
+  drawHills(paint);
+  drawTreeLine(paint);
+
+  // The rough between the trees and the fairway, with a sand bunker in it
+  paint.block(0, 116, WIDTH, GROUND_Y - 116, SCENE_COLORS.rough);
+  drawBunker(paint, 64, 120);
+  drawFlagGreen(paint, frame, 172, 116);
+  drawFairway(paint);
+
+  // The tee box: two markers and a ball sitting on a tee
+  drawTeeMarker(paint, 100);
+  drawTeeMarker(paint, 156);
+  paint.block(150, GROUND_Y - 3, 2, 2, SCENE_COLORS.cloud);
+  paint.block(150, GROUND_Y - 1, 2, 1, SCENE_COLORS.desk);
+
+  stops.forEach((x) => drawHoleSign(paint, x));
 }
 
-// A wooden sign on a post, with a few dark "words" carved into it.
-function drawWoodSign(paint, x) {
+function drawCloud(paint, x, y) {
   const { block } = paint;
-  block(x - 1, GROUND_Y - 16, 3, 16, SCENE_COLORS.deskDark); // post
-  block(x - 11, GROUND_Y - 28, 22, 13, SCENE_COLORS.deskDark); // edge
-  block(x - 10, GROUND_Y - 27, 20, 11, SCENE_COLORS.desk);
-  block(x - 7, GROUND_Y - 24, 14, 1, SCENE_COLORS.deskDark);
-  block(x - 7, GROUND_Y - 21, 10, 1, SCENE_COLORS.deskDark);
+  block(x + 5, y, 9, 2, SCENE_COLORS.cloud);
+  block(x + 2, y + 2, 17, 3, SCENE_COLORS.cloud);
+  block(x, y + 5, 22, 2, SCENE_COLORS.cloud);
+  block(x + 2, y + 7, 18, 1, SCENE_COLORS.cloudShade);
+}
+
+// Soft rolling hills far away. Two sine waves added together give each
+// column of pixels a height.
+function drawHills(paint) {
+  for (let x = 0; x < WIDTH; x++) {
+    const top = Math.round(98 - 6 * Math.sin(x / 28) - 3 * Math.sin(x / 11 + 1));
+    paint.block(x, top, 1, GROUND_Y - top, SCENE_COLORS.farHill);
+  }
+}
+
+// A row of round trees. The gap in the middle leaves room to see the flag.
+function drawTreeLine(paint) {
+  const { block } = paint;
+  for (let x = -4; x < WIDTH; x += 9) {
+    if (x > 150 && x < 190) continue;
+    const top = 104 + ((x * 7) % 5); // a fixed pattern of heights
+    block(x + 1, top, 7, 1, SCENE_COLORS.tree);
+    block(x, top + 1, 9, 11, SCENE_COLORS.tree);
+    block(x + 6, top + 2, 3, 10, SCENE_COLORS.treeDark); // shade on one side
+  }
+}
+
+function drawBunker(paint, x, y) {
+  const { block } = paint;
+  block(x + 3, y, 18, 1, SCENE_COLORS.sand);
+  block(x, y + 1, 24, 3, SCENE_COLORS.sand);
+  block(x + 3, y + 4, 18, 1, SCENE_COLORS.sandDark);
+}
+
+// The putting green far away, with a flag that flaps every few frames.
+function drawFlagGreen(paint, frame, x, y) {
+  const { block } = paint;
+  block(x - 10, y, 20, 1, SCENE_COLORS.puttingGreen);
+  block(x - 13, y + 1, 26, 2, SCENE_COLORS.puttingGreen);
+  block(x, y - 14, 1, 15, SCENE_COLORS.cloud); // flagstick
+  const flap = Math.floor(frame / 20) % 2;
+  block(x + 1, y - 14, 5, 2, SCENE_COLORS.flag);
+  block(x + 1, y - 12, 3 + flap * 2, 2, SCENE_COLORS.flag);
+}
+
+// Mowed grass: wide stripes in two greens, with a light edge on top.
+function drawFairway(paint) {
+  const { block } = paint;
+  for (let x = 0; x < WIDTH; x += 16) {
+    const color = (x / 16) % 2 === 0 ? SCENE_COLORS.fairway : SCENE_COLORS.fairwayDark;
+    block(x, GROUND_Y, 16, HEIGHT - GROUND_Y, color);
+  }
+  block(0, GROUND_Y, WIDTH, 1, SCENE_COLORS.fairwayLight);
+}
+
+// A red ball-shaped tee marker sitting on the grass.
+function drawTeeMarker(paint, x) {
+  paint.block(x, GROUND_Y - 3, 3, 2, SCENE_COLORS.flag);
+  paint.block(x, GROUND_Y - 1, 3, 1, COLORS.orangeDark);
+}
+
+/*
+  The sign at the tee of a hole: a dark green board in a wooden frame.
+  On the left is the hole number and one yardage line per tee color; on
+  the right is a little map of the hole (tee, fairway, water, sand, green).
+*/
+function drawHoleSign(paint, x) {
+  const { block } = paint;
+  const top = GROUND_Y - 34;
+
+  block(x - 12, GROUND_Y - 14, 2, 14, SCENE_COLORS.deskDark); // posts
+  block(x + 10, GROUND_Y - 14, 2, 14, SCENE_COLORS.deskDark);
+  block(x - 15, top, 30, 22, SCENE_COLORS.deskDark); // frame
+  block(x - 14, top + 1, 28, 20, SCENE_COLORS.signGreen);
+
+  // Hole number "1"
+  block(x - 10, top + 3, 1, 7, SCENE_COLORS.cream);
+  block(x - 11, top + 4, 1, 1, SCENE_COLORS.cream);
+  block(x - 11, top + 9, 3, 1, SCENE_COLORS.cream);
+
+  // Yardages: a dot in each tee color, then a line for the number
+  ["#111111", SCENE_COLORS.water, SCENE_COLORS.cloud, SCENE_COLORS.flag].forEach((color, i) => {
+    block(x - 12, top + 12 + i * 2, 1, 1, color);
+    block(x - 10, top + 12 + i * 2, 6, 1, SCENE_COLORS.cream);
+  });
+
+  // The hole map: a fairway that bends right toward the green
+  block(x + 1, top + 2, 12, 18, SCENE_COLORS.rough);
+  block(x + 3, top + 15, 3, 3, SCENE_COLORS.fairwayLight); // tee
+  block(x + 3, top + 8, 4, 6, SCENE_COLORS.fairway);
+  block(x + 5, top + 5, 4, 4, SCENE_COLORS.fairway);
+  block(x + 7, top + 3, 4, 3, SCENE_COLORS.puttingGreen);
+  block(x + 9, top + 2, 1, 1, SCENE_COLORS.flag);
+  block(x + 1, top + 7, 2, 4, SCENE_COLORS.water);
+  block(x + 8, top + 8, 2, 2, SCENE_COLORS.sand);
 }
 
 /* ---- Projects: an outdoor construction site at dusk --------------- */
@@ -143,23 +279,13 @@ function drawSiteSign(paint, x) {
   block(x - 8, GROUND_Y - 20, 11, 1, SCENE_COLORS.concrete);
 }
 
-// The sky gets lighter toward the horizon. Where two bands meet, a row of
-// every-other pixels blends them, like old games did.
 function drawDuskSky(paint, frame) {
-  const { block } = paint;
-  const bands = [
+  drawSkyBands(paint, [
     [0, COLORS.sky],
     [64, SCENE_COLORS.duskHigh],
     [90, SCENE_COLORS.duskMid],
     [110, SCENE_COLORS.duskLow],
-  ];
-  bands.forEach(([top, color], i) => {
-    const bottom = bands[i + 1]?.[0] ?? GROUND_Y;
-    block(0, top, WIDTH, bottom - top, color);
-    if (i > 0) {
-      for (let x = 0; x < WIDTH; x += 2) block(x, top, 1, 1, bands[i - 1][1]);
-    }
-  });
+  ]);
   drawStars(paint, frame, STARS.filter(([, y]) => y < 60));
 }
 

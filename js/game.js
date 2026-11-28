@@ -36,7 +36,7 @@ const LOADING_TIME = 900; // milliseconds on the black "Loading" screen
 
 // hint is shown under the room's name until you walk up to something.
 const ROOMS = {
-  about: { name: "About", hint: "Walk up to a sign" },
+  about: { name: "About", hint: "Walk up to the sign" },
   projects: { name: "Projects", hint: "Walk up to the sign" },
   work: { name: "Work", hint: "Walk up to a desk" },
 };
