@@ -53,18 +53,22 @@
       <kbd>A</kbd> <kbd>D</kbd> move · <kbd>W</kbd> or <kbd>Space</kbd> jump ·
       stand on a pipe and press <kbd>S</kbd> to go in · <kbd>Esc</kbd> back to start
     </p>
-    <p class="game-help help-touch">Stand on a pipe and press ▼ to go in.</p>
+    <p class="game-help help-touch">A jumps · stand on a pipe and press ▼ to go in · B goes back</p>
 
-    <!-- Touch buttons for phones and tablets. Hidden from screen readers,
-         which use the keyboard instead. -->
+    <!-- Game Boy style buttons for phones and tablets: a D-pad on the
+         left, A and B on the right. Hidden from screen readers, which use
+         the keyboard instead. -->
     <div class="touch-controls" aria-hidden="true">
-      <div class="touch-pad">
-        <button type="button" tabindex="-1" data-action="left">◀</button>
-        <button type="button" tabindex="-1" data-action="right">▶</button>
+      <div class="dpad">
+        <button type="button" tabindex="-1" class="dpad-up" data-action="jump"></button>
+        <button type="button" tabindex="-1" class="dpad-left" data-action="left"></button>
+        <span class="dpad-center"></span>
+        <button type="button" tabindex="-1" class="dpad-right" data-action="right"></button>
+        <button type="button" tabindex="-1" class="dpad-down" data-action="down"></button>
       </div>
-      <div class="touch-pad">
-        <button type="button" tabindex="-1" data-action="down">▼</button>
-        <button type="button" tabindex="-1" data-action="jump">A</button>
+      <div class="ab-buttons">
+        <button type="button" tabindex="-1" class="button-b" data-action="back">B</button>
+        <button type="button" tabindex="-1" class="button-a" data-action="jump">A</button>
       </div>
     </div>
 

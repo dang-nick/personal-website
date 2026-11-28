@@ -546,6 +546,11 @@ function startGame() {
   }
 
   function press(action, pressed) {
+    // The B button works like Esc: back to the landing zone.
+    if (action === "back") {
+      if (pressed && scene !== "landing") travelTo("landing");
+      return;
+    }
     if (pressed && action === "jump" && !input.jump) jumpBuffer = 6;
     input[action] = pressed;
   }
