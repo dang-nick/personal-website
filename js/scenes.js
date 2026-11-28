@@ -28,18 +28,18 @@ const SCENE_COLORS = {
   steelDark: "#5c2f10",
   concrete: "#6b6f78",
   concreteDark: "#4a4e57",
-  officeWall: "#1d2433",
-  officePanel: "#232b3c",
-  ceiling: "#2a3142",
-  ceilingLine: "#1a202c",
-  lamp: "#fff4c2",
-  night: "#0e1424",
-  tower: "#161d2e",
-  litWindow: "#f5d76e",
-  frame: "#6b7280",
-  carpet: "#2c3a4a",
-  carpetDark: "#243140",
-  baseboard: "#11151f",
+  officeWall: "#e4dccb",
+  officePanel: "#cfc5b0",
+  ceiling: "#f4f1ea",
+  ceilingLine: "#bdb5a4",
+  lamp: "#fffbe0",
+  windowSky: "#8ec5ee",
+  tower: "#5b6b82",
+  towerGlass: "#b9dcf5",
+  frame: "#3f4654",
+  carpet: "#4f6d8a",
+  carpetDark: "#42607c",
+  baseboard: "#6b6253",
   desk: "#8a6a4a",
   deskDark: "#5e4632",
   screen: "#5d8fc0",
@@ -500,7 +500,7 @@ function drawBarrier(paint, x, groundY) {
   for (let i = 2; i < 20; i += 4) block(x + i, groundY - 11, 2, 4, COLORS.dust);
 }
 
-/* ---- Work: inside an office building at night --------------------- */
+/* ---- Work: inside an office building during the day ---------------- */
 
 const PLANT = [
   "..g.g...",
@@ -528,7 +528,7 @@ export function drawWork(paint, frame, stops) {
   for (let x = 0; x < WIDTH; x += 16) block(x, 0, 1, 8, SCENE_COLORS.ceilingLine);
   [80, 144, 208].forEach((x) => block(x + 2, 2, 12, 4, SCENE_COLORS.lamp));
 
-  drawCityWindow(paint, frame, 66, 42, 128, 58);
+  drawCityWindow(paint, 66, 42, 128, 58);
 
   // Floor: carpet with a dark baseboard
   block(0, GROUND_Y, WIDTH, HEIGHT - GROUND_Y, SCENE_COLORS.carpet);
@@ -543,25 +543,25 @@ export function drawWork(paint, frame, stops) {
   drawClock(paint, 234, 20);
 }
 
-// A big window looking out over a city at night. Some windows in the
-// buildings outside switch on and off now and then.
-function drawCityWindow(paint, frame, x, y, width, height) {
+// A big window looking out over the city on a clear day.
+function drawCityWindow(paint, x, y, width, height) {
   const { block } = paint;
   block(x - 2, y - 2, width + 4, height + 4, SCENE_COLORS.frame);
-  block(x, y, width, height, SCENE_COLORS.night);
+  block(x, y, width, height, SCENE_COLORS.windowSky);
+  drawCloud(paint, x + 8, y + 4);
+  drawCloud(paint, x + 84, y + 10);
 
   const buildings = [
     [0, 30, 14], [16, 18, 12], [30, 36, 16], [48, 24, 10],
     [60, 40, 14], [76, 20, 12], [90, 32, 18], [110, 26, 18],
   ];
-  buildings.forEach(([bx, tall, wide], i) => {
+  buildings.forEach(([bx, tall, wide]) => {
     const top = y + height - tall;
     block(x + bx, top, wide, tall, SCENE_COLORS.tower);
+    // Rows of glass windows catching the daylight
     for (let wy = top + 3; wy < y + height - 2; wy += 4) {
       for (let wx = x + bx + 2; wx < x + bx + wide - 2; wx += 3) {
-        const seed = (wx * 7 + wy * 13 + i) % 11;
-        const flicker = Math.floor(frame / 90 + seed) % 9 === 0;
-        if (seed < 4 !== flicker) block(wx, wy, 1, 2, SCENE_COLORS.litWindow);
+        block(wx, wy, 1, 2, SCENE_COLORS.towerGlass);
       }
     }
   });
@@ -603,6 +603,7 @@ function drawWaterCooler(paint, x) {
   const { block } = paint;
   block(x + 2, GROUND_Y - 30, 8, 10, COLORS.window); // water bottle
   block(x + 3, GROUND_Y - 29, 2, 7, COLORS.glint);
+  block(x - 1, GROUND_Y - 21, 14, 21, SCENE_COLORS.frame); // outline
   block(x, GROUND_Y - 20, 12, 20, COLORS.dust); // base
   block(x + 1, GROUND_Y - 16, 3, 2, COLORS.door); // tap
   block(x, GROUND_Y - 2, 12, 2, COLORS.dustShade);
@@ -610,6 +611,10 @@ function drawWaterCooler(paint, x) {
 
 function drawClock(paint, x, y) {
   const { block } = paint;
+  // Dark rim, then the white face inside it
+  block(x + 2, y - 1, 8, 14, SCENE_COLORS.frame);
+  block(x - 1, y + 2, 14, 8, SCENE_COLORS.frame);
+  block(x, y, 12, 12, SCENE_COLORS.frame);
   block(x + 2, y, 8, 12, COLORS.dust);
   block(x, y + 2, 12, 8, COLORS.dust);
   block(x + 1, y + 1, 10, 10, COLORS.dust);
