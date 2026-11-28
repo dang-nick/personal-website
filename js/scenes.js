@@ -135,12 +135,18 @@ export function drawAbout(paint, frame, stops) {
   [[6, 14], [198, 22], [146, 50], [62, 58]].forEach(([x, y]) => drawCloud(paint, x, y));
   drawHills(paint);
 
-  // From back to front: the rough, the hole (fairway, sand, green), then
-  // trees on both sides. Each grass is a clearly different green.
-  paint.block(0, 112, WIDTH, GROUND_Y - 112, SCENE_COLORS.rough);
-  drawFairway(paint, 56, 120, 116);
-  drawBunker(paint, 126, 116);
-  drawFlagGreen(paint, frame, 182, 114);
+  /*
+    The hole, matching the map on the sign. The sign is seen from above;
+    here we see it from the side, so "farther away" means higher up and
+    smaller. From the tee, the fairway runs right, then bends away from
+    you to the green. Water sits past the start of the fairway, and a
+    bunker guards the front left of the green.
+  */
+  paint.block(0, 108, WIDTH, GROUND_Y - 108, SCENE_COLORS.rough);
+  drawPond(paint, 88, 113, 40);
+  drawFairway(paint);
+  drawBunker(paint, 146, 111);
+  drawFlagGreen(paint, frame, 174, 110);
   [[0, "round"], [16, "pine"], [30, "round"], [222, "pine"], [236, "round"]].forEach(
     ([x, kind]) => (kind === "pine" ? drawPine(paint, x, 116) : drawRoundTree(paint, x, 116)),
   );
@@ -148,11 +154,11 @@ export function drawAbout(paint, frame, stops) {
   drawTurfGround(paint);
 
   // The tee box, right of the sign: two blue markers and a ball on a tee
-  drawTeeMarker(paint, 108);
-  drawTeeMarker(paint, 144);
-  paint.block(126, GROUND_Y - 3, 2, 2, SCENE_COLORS.cloud);
-  paint.block(126, GROUND_Y - 1, 2, 1, SCENE_COLORS.desk);
-  drawStandBag(paint, 168);
+  drawTeeMarker(paint, 98);
+  drawTeeMarker(paint, 128);
+  paint.block(113, GROUND_Y - 3, 2, 2, SCENE_COLORS.cloud);
+  paint.block(113, GROUND_Y - 1, 2, 1, SCENE_COLORS.desk);
+  drawStandBag(paint, 142);
 
   stops.forEach((x) => drawHoleSign(paint, x));
 }
@@ -198,35 +204,49 @@ function drawPine(paint, x, groundY) {
   }
 }
 
-// The fairway: short mowed grass in light and dark stripes, with rounded
-// ends, running from the tee toward the green.
-function drawFairway(paint, left, right, y) {
+// The fairway, in two parts like the map: a near stretch running right
+// in wide stripes, then a far stretch that narrows as it heads back to
+// the green, with its mowing lines running across.
+function drawFairway(paint) {
   const { block } = paint;
-  for (let x = left; x < right; x += 8) {
-    const color = ((x - left) / 8) % 2 === 0 ? SCENE_COLORS.fairway : SCENE_COLORS.fairwayDark;
-    block(x, y, Math.min(8, right - x), 10, color);
+  for (let x = 120; x < 176; x += 8) {
+    const color = ((x - 120) / 8) % 2 === 0 ? SCENE_COLORS.fairway : SCENE_COLORS.fairwayDark;
+    block(x, 120, 8, 7, color);
   }
-  block(left - 2, y + 2, 2, 6, SCENE_COLORS.fairway);
+  block(118, 121, 2, 5, SCENE_COLORS.fairway); // rounded near end
+  for (let y = 113; y < 120; y++) {
+    const left = 152 + (120 - y) * 2; // each row back is a little narrower
+    const color = y % 2 === 0 ? SCENE_COLORS.fairway : SCENE_COLORS.fairwayDark;
+    block(left, y, 176 - left, 1, color);
+  }
+}
+
+// A pond, with a few lighter pixels for ripples.
+function drawPond(paint, x, y, width) {
+  const { block } = paint;
+  block(x + 3, y, width - 6, 1, SCENE_COLORS.water);
+  block(x, y + 1, width, 3, SCENE_COLORS.water);
+  block(x + 3, y + 4, width - 6, 1, SCENE_COLORS.water);
+  for (let i = 6; i < width - 6; i += 9) block(x + i, y + 2, 3, 1, SCENE_COLORS.daySkyLow);
 }
 
 function drawBunker(paint, x, y) {
   const { block } = paint;
-  block(x + 2, y, 12, 1, SCENE_COLORS.sand);
-  block(x, y + 1, 16, 2, SCENE_COLORS.sand);
-  block(x + 2, y + 3, 12, 1, SCENE_COLORS.sandDark);
+  block(x + 1, y, 8, 1, SCENE_COLORS.sand);
+  block(x, y + 1, 10, 1, SCENE_COLORS.sand);
+  block(x + 1, y + 2, 8, 1, SCENE_COLORS.sandDark);
 }
 
-// The putting green, the lightest grass of all, with a flag that flaps
-// every few frames.
+// The putting green, the lightest grass of all and the farthest thing on
+// the hole, with a flag that flaps every few frames.
 function drawFlagGreen(paint, frame, x, y) {
   const { block } = paint;
-  block(x - 14, y, 28, 1, SCENE_COLORS.puttingGreen);
-  block(x - 18, y + 1, 36, 3, SCENE_COLORS.puttingGreen);
-  block(x - 14, y + 4, 28, 1, SCENE_COLORS.puttingGreen);
-  block(x, y - 14, 1, 16, SCENE_COLORS.cloud); // flagstick
+  block(x - 9, y, 18, 1, SCENE_COLORS.puttingGreen);
+  block(x - 12, y + 1, 24, 2, SCENE_COLORS.puttingGreen);
+  block(x, y - 10, 1, 12, SCENE_COLORS.cloud); // flagstick
   const flap = Math.floor(frame / 20) % 2;
-  block(x + 1, y - 14, 5, 2, SCENE_COLORS.flag);
-  block(x + 1, y - 12, 3 + flap * 2, 2, SCENE_COLORS.flag);
+  block(x + 1, y - 10, 4, 2, SCENE_COLORS.flag);
+  block(x + 1, y - 8, 2 + flap * 2, 1, SCENE_COLORS.flag);
 }
 
 // The ground the player walks on: a strip of grass on top of brown soil.
@@ -310,16 +330,17 @@ function drawHoleSign(paint, x) {
     block(x - 10, top + 12 + i * 2, 6, 1, SCENE_COLORS.deskDark);
   });
 
-  // The hole map: a fairway that bends right toward the green
+  // The hole map, seen from above (up is away from the tee): the
+  // fairway runs right from the tee, then bends up to the green.
   block(x, top + 2, 13, 17, ink);
   block(x + 1, top + 3, 11, 15, SCENE_COLORS.rough);
-  block(x + 3, top + 14, 3, 3, SCENE_COLORS.puttingGreen); // tee
-  block(x + 3, top + 8, 4, 6, SCENE_COLORS.fairway);
-  block(x + 5, top + 5, 4, 4, SCENE_COLORS.fairway);
-  block(x + 7, top + 3, 4, 3, SCENE_COLORS.puttingGreen);
+  block(x + 2, top + 14, 2, 2, SCENE_COLORS.puttingGreen); // tee
+  block(x + 4, top + 12, 6, 3, SCENE_COLORS.fairway);
+  block(x + 8, top + 6, 3, 6, SCENE_COLORS.fairway);
+  block(x + 7, top + 3, 5, 3, SCENE_COLORS.puttingGreen); // green
   block(x + 9, top + 3, 1, 1, SCENE_COLORS.flag);
-  block(x + 1, top + 7, 2, 4, SCENE_COLORS.water);
-  block(x + 8, top + 9, 2, 2, SCENE_COLORS.sand);
+  block(x + 2, top + 8, 4, 2, SCENE_COLORS.water);
+  block(x + 5, top + 4, 2, 2, SCENE_COLORS.sand);
 }
 
 /* ---- Projects: an outdoor construction site at dusk --------------- */
