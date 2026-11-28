@@ -7,6 +7,7 @@
     Jump:          W, the up arrow or Space
     Enter a pipe:  stand on it and press S or the down arrow
     Leave a room:  the pipe on the right, or Escape
+    Hit the ball:  in About, walk up to it and press S or the down arrow
 
   Each pipe leads to a "room" (About, Projects or Work). Every room has a
   few stops, one for each <li> in that section of index.html: a sign or a
@@ -38,7 +39,7 @@ const LOADING_TIME = 900; // milliseconds on the black "Loading" screen
 // stopsAt (optional) sets the x of each sign or desk; otherwise they are
 // spread out evenly.
 const ROOMS = {
-  about: { name: "About", hint: "Walk up to the sign", stopsAt: [76] },
+  about: { name: "About", hint: "Walk up to the sign or the ball", stopsAt: [76] },
   projects: { name: "Projects", hint: "Walk up to the sign" },
   work: { name: "Work", hint: "Walk up to a desk" },
 };
@@ -70,6 +71,33 @@ const ROOM_PIPES = [
   { center: 40, height: 28, ceiling: true },
   { center: 216, height: 24, target: "landing" },
 ];
+
+/*
+  Golf, in About. Walk up to the ball on the tee and press Enter (S or
+  the down arrow) to swing. The ball flies over the pond and drops into
+  the hole by the flag. Times are in updates (60 a second).
+*/
+const BALL = { x: 113, y: GROUND_Y - 3 }; // top left of the ball on the tee
+const HOLE = { x: 173, y: 110 }; // where the ball drops in, by the flag
+const BALL_REACH = 8; // how close you need to be to swing
+const SWING_TIME = 48;
+const IMPACT_TIME = 22; // when, in the swing, the club hits the ball
+const FLIGHT_TIME = 70;
+const CELEBRATE_TIME = 150; // how long "Hole in one!" shows
+
+/*
+  The club in the golfer's hands, drawn for someone facing right. Each
+  pose is a shaft (a line from the grip to the head) and a 2-pixel-wide
+  head, in pixels from the top left of the player's sprite. Poses marked
+  behind are drawn behind the player, so the club looks like it's over
+  the shoulder instead of across the face.
+*/
+const CLUB = {
+  shoulder: { grip: [11, 9], head: [-2, 3], behind: true }, // carried
+  address: { grip: [10, 10], head: [12, 15] }, // resting behind the ball
+  back: { grip: [9, 8], head: [0, 0], behind: true }, // swung up behind
+  through: { grip: [10, 9], head: [14, 2] }, // follow-through
+};
 
 /*
   The player, 12 x 16 pixels, facing right. A body (head and shirt) sits
@@ -207,12 +235,16 @@ function startGame() {
   let pipes = [];
   let stops = []; // { x, item }: where each stop is, and its <li>
   let nearStop = null; // the stop the player is standing at, if any
-  let state = "play"; // "play", "entering", "loading" or "arriving"
+  let state = "play"; // "play", "swinging", "entering", "loading" or "arriving"
   let activePipe = null; // the pipe being entered or come out of
   let frame = 0;
   let jumpBuffer = 0;
   let coyoteTime = 0;
   let dustTimer = 0;
+  // The golf ball: "tee" (waiting), "flying" or "holed". timer counts the
+  // updates since the swing started.
+  const ball = { state: "tee", timer: 0 };
+  let nearBall = false;
   let dustX = 0;
   let dustY = 0;
   let warpCount = 0;
@@ -282,6 +314,8 @@ function startGame() {
     roomName.textContent = ROOMS[target]?.name ?? "";
     roomHint.textContent = ROOMS[target]?.hint ?? "";
     showStop(null);
+    ball.state = "tee";
+    nearBall = false;
     status.textContent = target === "landing"
       ? "Back at the start. Pick a pipe."
       : `You're in ${ROOMS[target].name}. ${ROOMS[target].hint} to read about it.`;
@@ -337,8 +371,10 @@ function startGame() {
     frame++;
     if (dustTimer > 0) dustTimer--;
     if (state === "play") updatePlay();
+    if (state === "swinging") updateSwing();
     if (state === "entering") updateEntering();
     if (state === "arriving") updateArriving();
+    if (ball.state !== "tee") updateBall();
   }
 
   function updatePlay() {
@@ -380,7 +416,45 @@ function startGame() {
     const stop = stops.find((s) => Math.abs(s.x - middle) <= STOP_REACH) ?? null;
     if (stop !== nearStop) showStop(stop);
 
+    // The golfer's club rests just left of the ball when they stand here.
+    const addressX = BALL.x - 13;
+    const canSwing = scene === "about" && ball.state === "tee" && player.onGround &&
+      Math.abs(player.x - addressX) <= BALL_REACH;
+    if (canSwing !== nearBall) {
+      nearBall = canSwing;
+      roomHint.textContent = canSwing ? "Press Enter to swing" : ROOMS[scene].hint;
+    }
+    if (input.down && canSwing) {
+      Object.assign(player, { x: addressX, vx: 0, facing: "right" });
+      ball.state = "flying";
+      ball.timer = 0;
+      nearBall = false;
+      roomHint.textContent = "Fore!";
+      state = "swinging";
+    }
+
     if (input.down && player.standingOn?.target) enterPipe(player.standingOn);
+  }
+
+  // The swing holds the player still; play carries on once it's done.
+  function updateSwing() {
+    if (ball.timer >= SWING_TIME) state = "play";
+  }
+
+  // The ball leaves the tee at impact, flies for FLIGHT_TIME and drops
+  // in the hole. After a short celebration a new ball is on the tee.
+  function updateBall() {
+    ball.timer++;
+    const holedAt = reduceMotion ? IMPACT_TIME : IMPACT_TIME + FLIGHT_TIME;
+    if (ball.state === "flying" && ball.timer >= holedAt) {
+      ball.state = "holed";
+      roomHint.textContent = "Hole in one!";
+      status.textContent = "Hole in one!";
+    }
+    if (ball.state === "holed" && ball.timer >= holedAt + CELEBRATE_TIME) {
+      ball.state = "tee";
+      roomHint.textContent = ROOMS[scene].hint;
+    }
   }
 
   function overlaps(a, b) {
@@ -448,6 +522,7 @@ function startGame() {
     }
     SCENERY[scene](back, frame, stops);
     drawArrows();
+    if (scene === "about") drawBall();
     drawPlayer();
     // Pipes go on top, so the player is hidden while inside one.
     pipes.forEach(drawPipe);
@@ -470,7 +545,47 @@ function startGame() {
     if (state === "play" && !player.onGround) pose = poses.apart;
     else if (player.vx !== 0) pose = Math.floor(player.walked / 6) % 2 ? poses.apart : poses.together;
     // The sprite is 12 wide and the player's body is 10, so shift by 1.
-    front.sprite(pose, Math.round(player.x) - 1, Math.round(player.y));
+    const spriteX = Math.round(player.x) - 1;
+    const spriteY = Math.round(player.y);
+    const club = scene === "about" ? pickClub() : null;
+    if (club?.behind) drawClub(club, spriteX, spriteY);
+    front.sprite(pose, spriteX, spriteY);
+    if (club && !club.behind) drawClub(club, spriteX, spriteY);
+  }
+
+  // Carried over the shoulder, and lined up behind the ball when close.
+  function pickClub() {
+    if (state !== "swinging") return nearBall ? CLUB.address : CLUB.shoulder;
+    if (ball.timer < IMPACT_TIME - 4) return CLUB.back;
+    if (ball.timer > IMPACT_TIME + 4) return CLUB.through;
+    return CLUB.address;
+  }
+
+  function drawClub(club, spriteX, spriteY) {
+    // Facing left, flip each x across the 12-pixel-wide sprite.
+    const flip = (x) => (player.facing === "left" ? 11 - x : x);
+    const [gripX, gripY] = club.grip;
+    const [headX, headY] = club.head;
+    front.line(spriteX + flip(gripX), spriteY + gripY, spriteX + flip(headX), spriteY + headY, COLORS.boot);
+    const headLeft = player.facing === "left" ? flip(headX) - 1 : headX;
+    front.block(spriteX + headLeft, spriteY + headY, 2, 1, COLORS.dustShade);
+  }
+
+  // The ball sits on the tee until it's hit. In flight it moves along an
+  // arc toward the hole and shrinks as it goes farther away.
+  function drawBall() {
+    const white = "#ffffff";
+    const flying = ball.state === "flying" && ball.timer >= IMPACT_TIME && !reduceMotion;
+    if (ball.state === "tee" || (ball.state === "flying" && !flying)) {
+      front.block(BALL.x, BALL.y, 2, 2, white);
+      return;
+    }
+    if (!flying) return; // in the hole
+    const t = (ball.timer - IMPACT_TIME) / FLIGHT_TIME; // 0 at the tee, 1 at the hole
+    const x = BALL.x + (HOLE.x - BALL.x) * t;
+    const y = BALL.y + (HOLE.y - BALL.y) * t - 44 * 4 * t * (1 - t); // 44 pixels high at the top
+    const size = t < 0.4 ? 2 : 1;
+    front.block(Math.round(x), Math.round(y), size, size, white);
   }
 
   // A green pipe: a 24-wide body with a 28-wide lip at the open end.
