@@ -495,10 +495,9 @@ function drawBarrier(paint, x, groundY) {
   const { block } = paint;
   block(x + 2, groundY - 10, 1, 10, COLORS.cable);
   block(x + 19, groundY - 10, 1, 10, COLORS.cable);
-  for (let i = 0; i < 22; i += 4) {
-    block(x + i, groundY - 11, 2, 4, COLORS.orange);
-    block(x + i + 2, groundY - 11, 2, 4, COLORS.dust);
-  }
+  // Orange and white stripes, ending on orange at both sides
+  for (let i = 0; i < 22; i += 4) block(x + i, groundY - 11, 2, 4, COLORS.orange);
+  for (let i = 2; i < 20; i += 4) block(x + i, groundY - 11, 2, 4, COLORS.dust);
 }
 
 /* ---- Work: inside an office building at night --------------------- */
