@@ -2,6 +2,31 @@
 This is the source code for Nick's website. It is also an opportunity for me to practice and learning using git.
 
 "Fixed vs Growth Mindset"
+
+## How the site is built
+
+Plain HTML, CSS and a little vanilla JavaScript. No framework, no build step.
+
+The home page is a small pixel-art game: walk with **A/D** (or arrow keys), jump with **W/Space**, stand on a pipe and press **S** (or down arrow) to go into About, Projects or Work. **Esc** returns to the start. Phones get on-screen buttons. The game is the only navigation. Inside a room, walk up to a sign or desk and its text appears in a dialog box at the top of the game. If JavaScript fails to load, the page shows every section as plain text instead.
+
+| File | What it holds |
+| --- | --- |
+| `index.html` | The whole site: about, projects, work history |
+| `css/styles.css` | All styles. Colors are variables at the top; dark mode follows the system setting. |
+| `images/favicon.svg` | Browser tab icon |
+| `js/game.js` | The game: scenes, pipes, the player (a builder, or a golfer in About), controls, and the dialog box |
+| `js/scenes.js` | The background for each place (night sky landing, About golf course, Projects construction site, Work office), plus the signs and desks the player walks up to |
+| `js/pixels.js` | Shared pixel art: colors, the dust sprite and drawing helpers |
+| `fonts/` | Press Start 2P arcade font for the scene's sign, plus its license (`OFL.txt`) |
+| `PRODUCT.md` | Who the site is for and the rules it follows (used by the Impeccable skill) |
+
+**Preview locally:** run `python3 -m http.server` in this folder and open http://localhost:8000.
+
+**Editing content:** all the text lives in `<main>` in `index.html`. HTML comments show where to add a project or job: copy an existing `<li>` block and change the text. Each `<li>` in a `data-spots` list becomes one sign or desk in its room, spaced out evenly, so adding a job adds a desk.
+
+**Editing the game:** the game reads each room's text from the matching `<section>` in `index.html` and shows it in the dialog box. Pipe positions live in `LANDING_PIPES` and `ROOM_PIPES` near the top of `js/game.js`; if you move a pipe, update its label's `--x`/`--y` in `index.html` too.
+
+**Hosting:** GitHub Pages serves the repository root. In repo Settings > Pages, choose "Deploy from a branch" and select `main` / `/ (root)`.
 ## Agent skills for designing this site
 
 Project-scoped agent skills are installed in this repo so AI coding agents (GitHub Copilot, Claude Code) can help build or redesign the website.

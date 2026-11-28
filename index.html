@@ -1,4 +1,151 @@
 <!DOCTYPE html>
 <html lang="en">
-<body>HELLO WORLD</body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nicholas Dang</title>
+  <meta name="description" content="Nicholas Dang builds software to solve problems. Projects, work history and contact links.">
+  <meta name="theme-color" content="#f6f7f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141815" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Nicholas Dang">
+  <meta property="og:description" content="Building software to solve problems.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/game.js"></script>
+</head>
+<body>
+  <!-- The game ---------------------------------------------------------
+    A small platform game (js/game.js) is the whole site: each pipe leads
+    to a room, and walking up to a sign or desk in a room shows its info
+    in the dialog box. The info itself comes from <main> below.
+    --x and --y place a label in canvas pixels (the canvas is 256 x 144).
+  -->
+  <section class="game" aria-label="Game: walk to a pipe to open About, Projects or Work" hidden>
+    <div class="game-stage">
+      <canvas class="game-canvas" width="256" height="144" aria-hidden="true"></canvas>
+
+      <div class="game-text" data-scene-text="landing">
+        <p class="game-title">Nicholas Dang</p>
+        <p class="game-subtitle">Software Engineer</p>
+        <span class="pipe-label" style="--x: 64; --y: 76">About</span>
+        <span class="pipe-label" style="--x: 128; --y: 68">Projects</span>
+        <span class="pipe-label" style="--x: 192; --y: 76">Work</span>
+      </div>
+
+      <div class="game-text" data-scene-text="room" hidden>
+        <p class="game-title game-room-name"></p>
+        <p class="game-subtitle game-room-hint"></p>
+      </div>
+
+      <!-- The player and pipes, drawn in front of the text above. -->
+      <canvas class="game-front" width="256" height="144" aria-hidden="true"></canvas>
+
+      <!-- Filled in by js/game.js with the info for the nearest sign or desk.
+           aria-live reads it out to screen readers when it changes. -->
+      <div class="game-dialog" aria-live="polite" hidden></div>
+
+      <p class="game-loading" hidden>Loading</p>
+    </div>
+
+    <p class="game-help help-keys">
+      <kbd>A</kbd> <kbd>D</kbd> move · <kbd>W</kbd> or <kbd>Space</kbd> jump ·
+      stand on a pipe and press <kbd>S</kbd> to go in · <kbd>Esc</kbd> back to start
+    </p>
+    <p class="game-help help-touch">Stand on a pipe and press ▼ to go in.</p>
+
+    <!-- Touch buttons for phones and tablets. Hidden from screen readers,
+         which use the keyboard instead. -->
+    <div class="touch-controls" aria-hidden="true">
+      <div class="touch-pad">
+        <button type="button" tabindex="-1" data-action="left">◀</button>
+        <button type="button" tabindex="-1" data-action="right">▶</button>
+      </div>
+      <div class="touch-pad">
+        <button type="button" tabindex="-1" data-action="down">▼</button>
+        <button type="button" tabindex="-1" data-action="jump">A</button>
+      </div>
+    </div>
+
+    <!-- Read out by screen readers when you enter a room. -->
+    <p class="game-status visually-hidden" aria-live="polite"></p>
+  </section>
+
+  <!-- The content -----------------------------------------------------
+    This is what the game shows. Each <li> in a list marked data-spots
+    becomes one stop in that room: a sign in About and Projects, a desk in
+    Work. Add an <li> and the game adds a stop for it (up to 4 per room).
+    With JavaScript on, <main> is hidden. Without it, the game is hidden
+    and this shows as a normal page instead.
+  -->
+  <main id="main" class="container">
+    <h1>Nicholas Dang</h1>
+    <p class="tagline">Software Engineer</p>
+
+    <section id="about" class="section">
+      <h2>About</h2>
+      <ul class="entry-list" data-spots>
+        <!-- TODO: replace TBD with a few sentences about yourself. -->
+        <li>
+          <h3>About me</h3>
+          <p>TBD</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="projects" class="section">
+      <h2>Projects</h2>
+      <ul class="entry-list" data-spots>
+        <li>
+          <h3>Personal website</h3>
+          <p class="meta">Under construction</p>
+          <p>This site: a small pixel-art platform game.</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- One <li> per job, newest first. The <time> datetime attribute uses
+         YYYY-MM so browsers and search engines can read the date. -->
+    <section id="work" class="section">
+      <h2>Work</h2>
+      <ol class="work-list entry-list" data-spots>
+        <li>
+          <p class="meta"><time datetime="2025-05">May 2025</time> – now</p>
+          <div>
+            <h3>Product Support Analyst</h3>
+            <p>Flint Hills Resources</p>
+          </div>
+        </li>
+        <li>
+          <p class="meta"><time datetime="2024-06">Jun 2024</time> – <time datetime="2025-03">Mar 2025</time></p>
+          <div>
+            <h3>Software Developer</h3>
+            <p>Textron Aviation</p>
+          </div>
+        </li>
+        <li>
+          <p class="meta"><time datetime="2023-09">Sep 2023</time> – <time datetime="2024-05">May 2024</time></p>
+          <div>
+            <h3>Software Developer (Co-op)</h3>
+            <p>Textron Aviation</p>
+          </div>
+        </li>
+        <li>
+          <p class="meta"><time datetime="2023-05">May 2023</time> – <time datetime="2023-08">Aug 2023</time></p>
+          <div>
+            <h3>Software Developer Intern</h3>
+            <p>Textron Aviation</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <ul class="container">
+      <li><a href="https://github.com/dang-nick">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/nicholasvdang/">LinkedIn</a></li>
+    </ul>
+  </footer>
+</body>
 </html>
