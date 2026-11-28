@@ -36,6 +36,8 @@ const SCENE_COLORS = {
   windowSky: "#8ec5ee",
   tower: "#5b6b82",
   towerGlass: "#b9dcf5",
+  towerFar: "#93a8c0",
+  crown: "#d6dde6",
   frame: "#3f4654",
   carpet: "#4f6d8a",
   carpetDark: "#42607c",
@@ -551,23 +553,67 @@ function drawCityWindow(paint, x, y, width, height) {
   drawCloud(paint, x + 8, y + 4);
   drawCloud(paint, x + 84, y + 10);
 
-  const buildings = [
-    [0, 30, 14], [16, 18, 12], [30, 36, 16], [48, 24, 10],
-    [60, 40, 14], [76, 20, 12], [90, 32, 18], [110, 26, 18],
-  ];
-  buildings.forEach(([bx, tall, wide]) => {
-    const top = y + height - tall;
-    block(x + bx, top, wide, tall, SCENE_COLORS.tower);
-    // Rows of glass windows catching the daylight
-    for (let wy = top + 3; wy < y + height - 2; wy += 4) {
-      for (let wx = x + bx + 2; wx < x + bx + wide - 2; wx += 3) {
+  const ground = y + height;
+
+  // A hazy row of plain buildings far in the back
+  [[0, 22, 12], [18, 30, 10], [44, 18, 14], [70, 26, 12], [98, 20, 14], [116, 28, 12]]
+    .forEach(([bx, tall, wide]) => block(x + bx, ground - tall, wide, tall, SCENE_COLORS.towerFar));
+
+  // Big-city towers in front. Each one is a stack of boxes from the
+  // bottom up, written as [left offset, width, height].
+  drawSkyscraper(paint, x + 6, ground, [[0, 14, 22], [2, 10, 10], [4, 6, 6], [6, 2, 4]], [[6, 6]]); // setbacks and a spire
+  drawSkyscraper(paint, x + 28, ground, [[0, 16, 30], [0, 12, 8], [0, 8, 6]], [[2, 7], [5, 7]]); // stepped, twin antennas
+  drawSkyscraper(paint, x + 48, ground, [[0, 10, 20]]);
+  drawTaperedTower(paint, x + 60, ground, 38);
+  drawSkyscraper(paint, x + 84, ground, [[0, 12, 24], [2, 8, 6]]);
+  drawCrown(paint, x + 86, ground - 30); // art deco crown on the tower above
+  drawSkyscraper(paint, x + 100, ground, [[0, 14, 16]]);
+  drawSkyscraper(paint, x + 114, ground, [[0, 12, 26], [2, 8, 8], [4, 4, 4]], [[5, 5]]);
+
+  // Window frame bars
+  for (let bar = 1; bar < 4; bar++) block(x + (width / 4) * bar - 1, y, 2, height, SCENE_COLORS.frame);
+}
+
+// A tower made of stacked boxes, with rows of glass windows. "antennas"
+// are [x offset, height] lines on the roof of the top box.
+function drawSkyscraper(paint, x, ground, boxes, antennas = []) {
+  const { block } = paint;
+  let top = ground;
+  boxes.forEach(([left, wide, tall]) => {
+    top -= tall;
+    block(x + left, top, wide, tall, SCENE_COLORS.tower);
+    for (let wy = top + 2; wy < top + tall - 1; wy += 4) {
+      for (let wx = x + left + 2; wx < x + left + wide - 1; wx += 3) {
         block(wx, wy, 1, 2, SCENE_COLORS.towerGlass);
       }
     }
   });
+  antennas.forEach(([dx, tall]) => block(x + dx, top - tall, 1, tall, SCENE_COLORS.tower));
+}
 
-  // Window frame bars
-  for (let bar = 1; bar < 4; bar++) block(x + (width / 4) * bar - 1, y, 2, height, SCENE_COLORS.frame);
+// A tall tower that gets narrower toward the top, with two antennas.
+function drawTaperedTower(paint, x, ground, tall) {
+  const { block } = paint;
+  for (let row = 0; row < tall; row++) {
+    const inset = Math.floor(row / 8); // one pixel narrower each side every 8 rows
+    block(x + inset, ground - 1 - row, 16 - inset * 2, 1, SCENE_COLORS.tower);
+    if (row % 4 === 2) {
+      for (let wx = x + inset + 2; wx < x + 14 - inset; wx += 3) block(wx, ground - 1 - row, 1, 1, SCENE_COLORS.towerGlass);
+    }
+  }
+  block(x + 5, ground - tall - 8, 1, 8, SCENE_COLORS.tower);
+  block(x + 10, ground - tall - 8, 1, 8, SCENE_COLORS.tower);
+}
+
+// A shiny stepped crown with a spire, like an art deco skyscraper.
+function drawCrown(paint, x, y) {
+  const { block } = paint;
+  block(x, y + 4, 8, 2, SCENE_COLORS.crown);
+  block(x + 1, y + 2, 6, 2, SCENE_COLORS.crown);
+  block(x + 2, y, 4, 2, SCENE_COLORS.crown);
+  block(x + 3, y - 6, 2, 6, SCENE_COLORS.crown);
+  block(x + 2, y + 3, 1, 1, SCENE_COLORS.tower); // little arched windows
+  block(x + 5, y + 3, 1, 1, SCENE_COLORS.tower);
 }
 
 // A desk with a computer and a chair, 24 pixels wide. The screen shows
