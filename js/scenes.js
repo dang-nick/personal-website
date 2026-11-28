@@ -363,7 +363,7 @@ export function drawProjects(paint, frame, stops) {
 
   // Props on the ground
   drawBeamPile(paint, 2, GROUND_Y);
-  drawBarrier(paint, 88, GROUND_Y);
+  drawBarrier(paint, 176, GROUND_Y);
   paint.sprite(CONE, 236, GROUND_Y - 8);
   paint.sprite(CONE, 246, GROUND_Y - 8);
   stops.forEach(({ x, complete }) => drawSiteSign(paint, x, complete));
