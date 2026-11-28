@@ -151,6 +151,7 @@ function startGame() {
   let coyoteTime = 0;
   let dustTimer = 0;
   let dustX = 0;
+  let dustY = 0;
   let warpCount = 0;
   let loopId = 0;
   let stageVisible = false;
@@ -284,6 +285,8 @@ function startGame() {
       if (wasFalling > 4) {
         dustTimer = 12;
         dustX = player.x + player.width / 2;
+        // The player's feet: the ground or the top of a pipe.
+        dustY = player.y + player.height;
       }
     }
 
@@ -357,7 +360,7 @@ function startGame() {
     drawPlayer();
     // Pipes go on top, so the player is hidden while inside one.
     pipes.forEach(drawPipe);
-    if (dustTimer > 0) paint.sprite(DUST[dustTimer > 6 ? 1 : 0], dustX - 6, GROUND_Y - 8);
+    if (dustTimer > 0) paint.sprite(DUST[dustTimer > 6 ? 1 : 0], dustX - 6, dustY - 8);
   }
 
   function drawGround() {
