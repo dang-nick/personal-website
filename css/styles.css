@@ -454,6 +454,16 @@ body.game-on[data-scene="work"] #work {
   image-rendering: pixelated;
 }
 
+/* The front canvas (player and pipes) sits exactly on top of the back one. */
+.game-front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
 /* Text drawn over the game. --px is one canvas pixel. */
 .game-text,
 .game-loading {

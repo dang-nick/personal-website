@@ -6,21 +6,23 @@
     Walk:          A / D or the left / right arrows
     Jump:          W, the up arrow or Space
     Enter a pipe:  stand on it and press S or the down arrow
-    Leave a room:  the Exit pipe, or Escape
+    Leave a room:  the pipe on the right, or Escape
 
   Each pipe leads to a "room" for one section of the page (About, Projects
   or Work). The real content is still plain HTML in index.html. The game
   only decides which section is visible, by setting data-scene on <body>.
 
+  There are two canvases. The back one has the scenery (from scenes.js),
+  the front one has the player and pipes. The titles sit between them, so
+  the player is always drawn in front of the text.
+
   Pressing "Skip the game" or "Plain version" turns the game off and shows
   the normal one-page site.
 */
 
-import { COLORS, DUST, createPainter, drawCrane, mirror } from "./pixels.js";
+import { COLORS, DUST, createPainter, mirror } from "./pixels.js";
+import { WIDTH, HEIGHT, GROUND_Y, SCENERY } from "./scenes.js";
 
-const WIDTH = 256;
-const HEIGHT = 144;
-const GROUND_Y = 128; // the top of the ground
 const STEP = 1000 / 60; // the game updates 60 times a second
 
 // Movement, in canvas pixels per update.
@@ -41,15 +43,10 @@ const LANDING_PIPES = [
 ];
 
 // Every room is laid out the same way: you drop out of a pipe in the
-// ceiling and leave through the Exit pipe on the right.
+// ceiling and leave through the pipe on the right.
 const ROOM_PIPES = [
   { center: 40, height: 28, ceiling: true },
   { center: 216, height: 24, target: "landing" },
-];
-
-const STARS = [
-  [6, 40], [22, 58], [44, 6], [58, 44], [92, 52], [150, 48], [170, 6],
-  [196, 44], [214, 60], [236, 8], [248, 36], [120, 58],
 ];
 
 /* The player: a builder in a hard hat, 12 x 16 pixels, facing right. */
@@ -116,7 +113,8 @@ if (game) startGame();
 
 function startGame() {
   const stage = game.querySelector(".game-stage");
-  const canvas = game.querySelector(".game-canvas");
+  const backCanvas = game.querySelector(".game-canvas");
+  const frontCanvas = game.querySelector(".game-front");
   const loadingScreen = game.querySelector(".game-loading");
   const landingText = game.querySelector("[data-scene-text='landing']");
   const roomText = game.querySelector("[data-scene-text='room']");
@@ -125,11 +123,13 @@ function startGame() {
   const modeToggle = document.querySelector(".mode-toggle");
   const skipLink = document.querySelector(".skip-link");
 
-  const paint = createPainter(canvas.getContext("2d"));
+  const back = createPainter(backCanvas.getContext("2d"));
+  const frontContext = frontCanvas.getContext("2d");
+  const front = createPainter(frontContext);
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const player = {
-    x: 34,
+    x: 20,
     y: GROUND_Y - 16,
     width: 10,
     height: 16,
@@ -219,7 +219,7 @@ function startGame() {
       : pipes.find((pipe) => pipe.ceiling);
 
     if (!activePipe) {
-      player.x = 34; // just right of the parked crane
+      player.x = 20;
       player.y = GROUND_Y - player.height;
       state = "play";
       return;
@@ -351,55 +351,16 @@ function startGame() {
   /* ---- Drawing ---------------------------------------------------- */
 
   function draw() {
+    frontContext.clearRect(0, 0, WIDTH, HEIGHT);
     if (state === "loading") {
-      paint.block(0, 0, WIDTH, HEIGHT, "#000");
+      back.block(0, 0, WIDTH, HEIGHT, "#000");
       return;
     }
-    if (scene === "landing") drawLanding();
-    else drawRoom();
+    SCENERY[scene](back, frame);
     drawPlayer();
     // Pipes go on top, so the player is hidden while inside one.
     pipes.forEach(drawPipe);
-    if (dustTimer > 0) paint.sprite(DUST[dustTimer > 6 ? 1 : 0], dustX - 6, dustY - 8);
-  }
-
-  function drawGround() {
-    const { block } = paint;
-    block(0, GROUND_Y, WIDTH, HEIGHT - GROUND_Y, COLORS.ground);
-    block(0, GROUND_Y, WIDTH, 1, COLORS.groundLight);
-    block(0, GROUND_Y + 8, WIDTH, 1, COLORS.groundDark);
-    for (let x = 0; x < WIDTH; x += 16) {
-      block(x, GROUND_Y + 1, 1, 7, COLORS.groundDark);
-      block(x + 8, GROUND_Y + 9, 1, 7, COLORS.groundDark);
-    }
-  }
-
-  function drawLanding() {
-    paint.block(0, 0, WIDTH, HEIGHT, COLORS.sky);
-    STARS.forEach(([x, y], i) => {
-      if ((Math.floor(frame / 8) + i * 5) % 14 < 11) paint.block(x, y, 1, 1, COLORS.star);
-    });
-    // The crane from the construction scene, parked at the side.
-    drawCrane(paint, {
-      x: 4,
-      cabY: GROUND_Y - 18,
-      angle: 68,
-      boomLength: 46,
-      swing: Math.round(1.5 * Math.sin(frame * 0.05)),
-    });
-    drawGround();
-  }
-
-  // Rooms are underground: a dark brick wall.
-  function drawRoom() {
-    paint.block(0, 0, WIDTH, HEIGHT, COLORS.mortar);
-    for (let row = 0; row * 8 < GROUND_Y; row++) {
-      const offset = row % 2 === 0 ? 0 : 8;
-      for (let x = -offset; x < WIDTH; x += 16) {
-        paint.block(x, row * 8, 15, 7, COLORS.brick);
-      }
-    }
-    drawGround();
+    if (dustTimer > 0) front.sprite(DUST[dustTimer > 6 ? 1 : 0], dustX - 6, dustY - 8);
   }
 
   function drawPlayer() {
@@ -408,7 +369,7 @@ function startGame() {
     if (state === "play" && !player.onGround) pose = poses.apart;
     else if (player.vx !== 0) pose = Math.floor(player.walked / 6) % 2 ? poses.apart : poses.together;
     // The sprite is 12 wide and the player's body is 10, so shift by 1.
-    paint.sprite(pose, Math.round(player.x) - 1, Math.round(player.y));
+    front.sprite(pose, Math.round(player.x) - 1, Math.round(player.y));
   }
 
   // A green pipe: a 24-wide body with a 28-wide lip at the open end.
@@ -422,7 +383,7 @@ function startGame() {
   }
 
   function drawPipePiece(x, y, width, height) {
-    const { block } = paint;
+    const { block } = front;
     block(x, y, width, height, COLORS.pipeEdge); // outline
     block(x + 1, y + 1, width - 2, height - 2, COLORS.pipe);
     block(x + 3, y + 1, 3, height - 2, COLORS.pipeLight); // shine

@@ -15,6 +15,7 @@ The home page is a small pixel-art game: walk with **A/D** (or arrow keys), jump
 | `css/styles.css` | All styles. Colors are variables at the top; dark mode follows the system setting. |
 | `images/favicon.svg` | Browser tab icon |
 | `js/game.js` | The game: scenes, pipes, player movement, controls, and switching between game and plain mode |
+| `js/scenes.js` | The background for each place: night sky landing, brick About room, Projects construction site, Work office |
 | `js/pixels.js` | Shared pixel art: colors, sprites (the builder, crane, pipes) and drawing helpers |
 | `js/construction.js` | Draws the pixel-art construction scene shown over unfinished projects |
 | `fonts/` | Press Start 2P arcade font for the scene's sign, plus its license (`OFL.txt`) |

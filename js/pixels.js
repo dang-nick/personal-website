@@ -56,6 +56,9 @@ export const PALETTE = {
   b: COLORS.boot,
   w: COLORS.dust,
   s: COLORS.dustShade,
+  g: COLORS.pipe, // leaf green
+  P: COLORS.pipeDark,
+  r: COLORS.orangeDark,
 };
 
 export const CAB = [
