@@ -5,9 +5,9 @@
 
     Walk:          A / D or the left / right arrows
     Jump:          W, the up arrow or Space
-    Enter a pipe:  stand on it and press S or the down arrow
+    Enter a pipe:  stand on it and press S, the down arrow or Enter
     Leave a room:  the pipe on the right, or Escape
-    Hit the ball:  in About, walk up to it and press S or the down arrow
+    Hit the ball:  in About, walk up to it and press S, the down arrow or Enter
 
   Each pipe leads to a "room" (About, Projects or Work). Every room has a
   few stops, one for each <li> in that section of index.html: a sign or a
@@ -195,6 +195,7 @@ const KEYS = {
   " ": "jump",
   s: "down",
   arrowdown: "down",
+  enter: "down",
 };
 
 const game = document.querySelector(".game");
@@ -652,9 +653,10 @@ function startGame() {
 
     const action = KEYS[event.key.toLowerCase()];
     if (!action) return;
-    // Space still clicks a focused link or button, and keys scroll the
-    // page as normal once the game is scrolled out of view.
-    if (pressed && event.key === " " && event.target.closest?.("a, button, summary")) return;
+    // Space and Enter still click a focused link or button, and keys scroll
+    // the page as normal once the game is scrolled out of view.
+    const clicksFocused = event.key === " " || event.key === "Enter";
+    if (pressed && clicksFocused && event.target.closest?.("a, button, summary")) return;
     if (pressed && !stageVisible) return;
 
     press(action, pressed);
