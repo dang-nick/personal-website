@@ -3,8 +3,8 @@
   -----------
   1. Colors (light and dark)
   2. Base elements
-  3. Layout: header, main, footer
-  4. Page pieces: intro, project and work lists
+  3. Layout: main, footer
+  4. Page pieces: the content lists (shown only without JavaScript)
   5. The game
   6. Accessibility helpers
 */
@@ -22,12 +22,6 @@
 
   --max-width: 42rem;
   --space: 1.5rem;
-
-  /* A quick-start, soft-finish curve for small interactions. */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-
-  /* Lets newer browsers animate to "height: auto" (used by the projects). */
-  interpolate-size: allow-keywords;
 }
 
 /* Dark mode follows the visitor's system setting. */
@@ -153,16 +147,9 @@ main {
   padding: 3rem 0 4rem;
 }
 
-/* Space between the page's sections. scroll-margin-top leaves a little
-   room above a section when you jump to it from the nav. */
+/* Space between the page's sections. */
 .section {
-  margin-top: 5rem;
-  scroll-margin-top: 1.5rem;
-}
-
-.section-intro {
-  color: var(--color-muted);
-  margin-bottom: 1.5rem;
+  margin-top: 4rem;
 }
 
 .site-footer {
@@ -180,50 +167,7 @@ main {
   margin: 0.5rem 0 2.5rem;
 }
 
-/* The main call to action. It shrinks slightly when pressed
-   so the click feels acknowledged. */
-.button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-top: 1rem;
-  padding: 0 1.25rem;
-  border-radius: 6px;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-weight: 600;
-  text-decoration: none;
-  transition: transform 160ms var(--ease-out), opacity 150ms ease;
-}
-
-.button:active {
-  transform: scale(0.97);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .button:hover {
-    opacity: 0.9;
-  }
-}
-
-/* Page entrance: the intro fades up one line after another.
-   Delays are uneven on purpose; even steps feel mechanical. */
-@keyframes enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
-.intro > * {
-  animation: enter 600ms var(--ease-out) both;
-}
-
-.intro > :nth-child(2) { animation-delay: 70ms; }
-.intro > :nth-child(3) { animation-delay: 130ms; }
-.intro > :nth-child(4) { animation-delay: 180ms; }
-
-/* Projects and work history share the same list style. */
+/* Every section uses the same list style. */
 .entry-list > li {
   padding: 1.5rem 0;
   border-top: 1px solid var(--color-line);
@@ -239,144 +183,8 @@ main {
   margin-bottom: 0.5rem;
 }
 
-.entry-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.25rem;
-}
-
 .work-list .meta {
   margin-bottom: 0.25rem;
-}
-
-/* Projects: each one is a <details> that opens on click. */
-.project-list > li {
-  padding: 0;
-}
-
-.project-list summary {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.5rem 0;
-  cursor: pointer;
-  list-style: none; /* hide the default triangle */
-}
-
-.project-list summary::-webkit-details-marker {
-  display: none; /* hide the triangle in Safari */
-}
-
-.project-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.75rem;
-}
-
-.project-title h3 {
-  margin: 0;
-  transition: color 150ms ease;
-}
-
-.summary-line {
-  display: block;
-  color: var(--color-muted);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .project-list summary:hover h3 {
-    color: var(--color-accent);
-  }
-}
-
-/* A plus sign drawn with two lines. It turns into an × when open. */
-.toggle-icon {
-  position: relative;
-  flex-shrink: 0;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-top: 0.25rem;
-  color: var(--color-muted);
-  transition: transform 250ms var(--ease-out);
-}
-
-.toggle-icon::before,
-.toggle-icon::after {
-  content: "";
-  position: absolute;
-  inset: 50% 0 auto;
-  height: 1.5px;
-  background: currentColor;
-}
-
-.toggle-icon::after {
-  transform: rotate(90deg);
-}
-
-details[open] .toggle-icon {
-  transform: rotate(45deg);
-}
-
-/* Smoothly open and close the hidden part. Browsers that don't support
-   this still work; the details just appear without animating. */
-.project-list details::details-content {
-  block-size: 0;
-  overflow: clip;
-  opacity: 0;
-  transition:
-    block-size 300ms var(--ease-out),
-    opacity 200ms ease,
-    content-visibility 300ms allow-discrete;
-}
-
-.project-list details[open]::details-content {
-  block-size: auto;
-  opacity: 1;
-}
-
-.details-body {
-  padding-bottom: 1.5rem;
-}
-
-/* Unfinished project: a pixel-art construction scene (drawn by
-   js/construction.js) fills the block, with the project name on top like
-   the score in an arcade game. The scene is always a night sky, so the
-   sign uses fixed light colors. */
-.project-list > .wip-project {
-  position: relative;
-  padding: 1.5rem 0;
-}
-
-.wip-scene {
-  display: block;
-  width: 100%;
-  aspect-ratio: 128 / 72; /* same shape as the canvas */
-  border-radius: 8px;
-  background: #0b0b14;
-  image-rendering: pixelated; /* keep pixels as sharp blocks when scaled up */
-}
-
-.wip-sign {
-  position: absolute;
-  top: calc(1.5rem + 0.875rem);
-  left: 0.875rem;
-  font-family: "Press Start 2P", ui-monospace, monospace;
-  text-transform: uppercase;
-  line-height: 1.6;
-}
-
-.wip-sign h3 {
-  margin: 0 0 0.25rem;
-  color: #e8ece9;
-  font-size: clamp(0.625rem, 2.2vw, 0.875rem);
-}
-
-.wip-sign p {
-  margin: 0;
-  color: #f5c51b;
-  font-size: clamp(0.5rem, 1.6vw, 0.625rem);
 }
 
 /* Work history: dates sit in a left column on wider screens. */
@@ -390,39 +198,26 @@ details[open] .toggle-icon {
 
 /* 5. The game ------------------------------------------------------------
    With JavaScript on, <body> gets the class "game-on" and a data-scene
-   ("landing", "about", "projects" or "work"). Only the section for the
-   current room is shown, below the game. */
-body.game-on main {
-  padding-top: 2rem;
-}
-
-/* The start screen fits in one window with no scrolling: the footer is
-   pushed to the bottom, and the empty <main> takes no space. */
-body.game-on[data-scene="landing"] {
+   ("landing", "about", "projects" or "work"). The game is the whole page:
+   <main> is hidden (the game shows its text) and everything fits in one
+   window, with the footer at the bottom. */
+body.game-on {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
 }
 
-body.game-on[data-scene="landing"] main {
-  flex: 1;
-  padding: 0;
+body.game-on main {
+  display: none;
+}
+
+body.game-on .site-footer {
+  margin-top: auto;
 }
 
 /* Line the footer up with the wider game. */
 body.game-on .site-footer .container {
   max-width: 60rem;
-}
-
-body.game-on main > section {
-  display: none;
-}
-
-body.game-on[data-scene="about"] #about,
-body.game-on[data-scene="projects"] #projects,
-body.game-on[data-scene="work"] #work {
-  display: block;
-  margin-top: 0;
 }
 
 /* The game is 16:9. On short screens it narrows so the whole start screen
@@ -506,6 +301,54 @@ body.game-on[data-scene="work"] #work {
   top: calc(var(--y) * var(--px));
   translate: -50% 0;
   font-size: calc(8 * var(--px));
+}
+
+/* The dialog box: the text for the sign or desk the player is standing
+   at, in a dark box with a thick light border like an old RPG. Body text
+   uses the normal font so it stays easy to read on a phone. */
+.game-dialog {
+  --px: calc(100cqw / 256);
+  position: absolute;
+  top: calc(12 * var(--px));
+  left: 50%;
+  translate: -50% 0;
+  width: calc(208 * var(--px));
+  padding: calc(5 * var(--px)) calc(7 * var(--px));
+  border: calc(2 * var(--px)) solid #e8ece9;
+  outline: var(--px) solid #000;
+  background: #0b0b14;
+  color: #e8ece9;
+  font-size: max(12px, calc(4.5 * var(--px)));
+  line-height: 1.45;
+}
+
+.game-dialog[hidden] {
+  display: none;
+}
+
+.game-dialog h3 {
+  margin: 0 0 0.5em;
+  color: #f5c51b;
+  font: max(9px, calc(6 * var(--px))) / 1.3 "Press Start 2P", ui-monospace, monospace;
+  text-transform: uppercase;
+}
+
+.game-dialog p {
+  margin: 0;
+}
+
+.game-dialog p + p {
+  margin-top: 0.25em;
+}
+
+.game-dialog .meta {
+  margin-bottom: 0.4em;
+  color: #9aa0a6;
+  font-size: 0.875em;
+}
+
+.game-dialog a {
+  color: #8fdc6a;
 }
 
 /* The black screen between scenes. The dots appear one at a time. */
@@ -614,27 +457,10 @@ kbd {
   border-radius: 2px;
 }
 
-/* Respect visitors who ask for less motion: keep color fades, drop movement. */
+/* Respect visitors who ask for less motion. */
 @media (prefers-reduced-motion: reduce) {
-  .button:active {
-    transform: none;
-  }
-
-  .intro > * {
-    animation-name: fade;
-  }
-
-  .toggle-icon {
-    transition: none;
-  }
-
   .game-loading::after {
     animation: none;
   }
 }
 
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}

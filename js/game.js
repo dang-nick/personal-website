@@ -8,9 +8,10 @@
     Enter a pipe:  stand on it and press S or the down arrow
     Leave a room:  the pipe on the right, or Escape
 
-  Each pipe leads to a "room" for one section of the page (About, Projects
-  or Work). The real content is still plain HTML in index.html. The game
-  only decides which section is visible, by setting data-scene on <body>.
+  Each pipe leads to a "room" (About, Projects or Work). Every room has a
+  few stops, one for each <li> in that section of index.html: a sign or a
+  desk with a little arrow over it. Walk up to one and its text shows in
+  the dialog box at the top of the game.
 
   There are two canvases. The back one has the scenery (from scenes.js),
   the front one has the player and pipes. The titles sit between them, so
@@ -33,7 +34,26 @@ const MAX_FALL_SPEED = 6;
 const PIPE_SPEED = 0.75; // sliding in and out of pipes
 const LOADING_TIME = 900; // milliseconds on the black "Loading" screen
 
-const ROOMS = { about: "About", projects: "Projects", work: "Work" };
+// hint is shown under the room's name until you walk up to something.
+const ROOMS = {
+  about: { name: "About", hint: "Walk up to a sign" },
+  projects: { name: "Projects", hint: "Walk up to the sign" },
+  work: { name: "Work", hint: "Walk up to a desk" },
+};
+
+// A room's stops are spread evenly across the floor between these two
+// points, which keeps them clear of both pipes.
+const STOPS_START = 64;
+const STOPS_END = 192;
+const STOP_REACH = 14; // how close (in pixels) you need to be to read one
+
+// The little arrow that bobs over each stop.
+const ARROW = [
+  "OYYYYYO",
+  ".OYYYO.",
+  "..OYO..",
+  "...O...",
+];
 
 // center is the middle of the pipe, height is how tall it stands.
 const LANDING_PIPES = [
@@ -119,6 +139,8 @@ function startGame() {
   const landingText = game.querySelector("[data-scene-text='landing']");
   const roomText = game.querySelector("[data-scene-text='room']");
   const roomName = game.querySelector(".game-room-name");
+  const roomHint = game.querySelector(".game-room-hint");
+  const dialog = game.querySelector(".game-dialog");
   const status = game.querySelector(".game-status");
 
   const back = createPainter(backCanvas.getContext("2d"));
@@ -142,6 +164,8 @@ function startGame() {
 
   let scene = "landing";
   let pipes = [];
+  let stops = []; // { x, item }: where each stop is, and its <li>
+  let nearStop = null; // the stop the player is standing at, if any
   let state = "play"; // "play", "entering", "loading" or "arriving"
   let activePipe = null; // the pipe being entered or come out of
   let frame = 0;
@@ -166,6 +190,13 @@ function startGame() {
       width,
       height: pipe.height,
     };
+  }
+
+  // One stop per <li> in the room's list, spaced evenly across the floor.
+  function findStops(room) {
+    const items = [...document.querySelectorAll(`#${room} [data-spots] > li`)];
+    const gap = (STOPS_END - STOPS_START) / items.length;
+    return items.map((item, i) => ({ x: Math.round(STOPS_START + gap * (i + 0.5)), item }));
   }
 
   function sceneFromUrl() {
@@ -200,12 +231,14 @@ function startGame() {
     scene = target;
     document.body.dataset.scene = target;
     pipes = (target === "landing" ? LANDING_PIPES : ROOM_PIPES).map(buildPipe);
+    stops = target === "landing" ? [] : findStops(target);
     landingText.hidden = target !== "landing";
-    roomText.hidden = target === "landing";
-    roomName.textContent = ROOMS[target] ?? "";
+    roomName.textContent = ROOMS[target]?.name ?? "";
+    roomHint.textContent = ROOMS[target]?.hint ?? "";
+    showStop(null);
     status.textContent = target === "landing"
       ? "Back at the start. Pick a pipe."
-      : `You're in ${ROOMS[target]}. The content is below the game.`;
+      : `You're in ${ROOMS[target].name}. ${ROOMS[target].hint} to read about it.`;
 
     Object.assign(player, { vx: 0, vy: 0, facing: "right", onGround: false, standingOn: null });
     input.down = false;
@@ -232,6 +265,15 @@ function startGame() {
     // Start hidden inside the pipe.
     player.y = activePipe.ceiling ? activePipe.height - player.height : activePipe.y;
     state = "arriving";
+  }
+
+  // Show a stop's text in the dialog box, or the room's name if there's
+  // no stop nearby. The text is copied from the stop's <li>.
+  function showStop(stop) {
+    nearStop = stop;
+    dialog.hidden = !stop;
+    dialog.innerHTML = stop ? stop.item.innerHTML : "";
+    roomText.hidden = scene === "landing" || Boolean(stop);
   }
 
   function enterPipe(pipe) {
@@ -287,6 +329,10 @@ function startGame() {
         dustY = player.y + player.height;
       }
     }
+
+    const middle = player.x + player.width / 2;
+    const stop = stops.find((s) => Math.abs(s.x - middle) <= STOP_REACH) ?? null;
+    if (stop !== nearStop) showStop(stop);
 
     if (input.down && player.standingOn?.target) enterPipe(player.standingOn);
   }
@@ -354,11 +400,21 @@ function startGame() {
       back.block(0, 0, WIDTH, HEIGHT, "#000");
       return;
     }
-    SCENERY[scene](back, frame);
+    SCENERY[scene](back, frame, stops.map((stop) => stop.x));
+    drawArrows();
     drawPlayer();
     // Pipes go on top, so the player is hidden while inside one.
     pipes.forEach(drawPipe);
     if (dustTimer > 0) front.sprite(DUST[dustTimer > 6 ? 1 : 0], dustX - 6, dustY - 8);
+  }
+
+  // An arrow over every stop except the one being read. It bobs up and
+  // down by one pixel, unless the visitor prefers less motion.
+  function drawArrows() {
+    const bob = reduceMotion ? 0 : Math.floor(frame / 24) % 2;
+    for (const stop of stops) {
+      if (stop !== nearStop) front.sprite(ARROW, stop.x - 3, GROUND_Y - 40 + bob);
+    }
   }
 
   function drawPlayer() {

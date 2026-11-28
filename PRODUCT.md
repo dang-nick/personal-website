@@ -27,8 +27,8 @@ A personal portfolio for Nicholas Dang: who he is, what he has built, and where 
 - One page with three sections: About, Projects, Work. The user tried separate pages and chose a single page.
 - Links: GitHub (https://github.com/dang-nick) and LinkedIn (https://www.linkedin.com/in/nicholasvdang/).
 - Main action: visit LinkedIn.
-- The home page is a pixel-art platform game: three pipes lead to About, Projects and Work. There is no nav bar; the game is the only way around. Without JavaScript, all sections show as a normal page.
-- JavaScript is used for the game and pixel scenes only; all content stays in the HTML.
+- The home page is a pixel-art platform game: three pipes lead to About, Projects and Work. There is no nav bar; the game is the only way around. All content is shown inside the game: walk up to a sign or desk and its text appears in a dialog box. Nothing sits below the game, and every screen looks like the landing. Without JavaScript, all sections show as a normal page.
+- JavaScript is used for the game and pixel scenes only; all content stays in the HTML, and the game reads it from there.
 
 ## Brand Commitments
 

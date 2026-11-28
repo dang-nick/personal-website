@@ -12,14 +12,13 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/styles.css">
-  <script type="module" src="js/construction.js"></script>
   <script type="module" src="js/game.js"></script>
 </head>
 <body>
   <!-- The game ---------------------------------------------------------
-    A small platform game (js/game.js) is the only way around the site:
-    each pipe leads to one section of the page below. If JavaScript fails
-    to load, the game stays hidden and every section is shown instead.
+    A small platform game (js/game.js) is the whole site: each pipe leads
+    to a room, and walking up to a sign or desk in a room shows its info
+    in the dialog box. The info itself comes from <main> below.
     --x and --y place a label in canvas pixels (the canvas is 256 x 144).
   -->
   <section class="game" aria-label="Game: walk to a pipe to open About, Projects or Work" hidden>
@@ -36,11 +35,15 @@
 
       <div class="game-text" data-scene-text="room" hidden>
         <p class="game-title game-room-name"></p>
-        <p class="game-subtitle">Read below</p>
+        <p class="game-subtitle game-room-hint"></p>
       </div>
 
       <!-- The player and pipes, drawn in front of the text above. -->
       <canvas class="game-front" width="256" height="144" aria-hidden="true"></canvas>
+
+      <!-- Filled in by js/game.js with the info for the nearest sign or desk.
+           aria-live reads it out to screen readers when it changes. -->
+      <div class="game-dialog" aria-live="polite" hidden></div>
 
       <p class="game-loading" hidden>Loading</p>
     </div>
@@ -68,75 +71,54 @@
     <p class="game-status visually-hidden" aria-live="polite"></p>
   </section>
 
+  <!-- The content -----------------------------------------------------
+    This is what the game shows. Each <li> in a list marked data-spots
+    becomes one stop in that room: a sign in About and Projects, a desk in
+    Work. Add an <li> and the game adds a stop for it (up to 4 per room).
+    With JavaScript on, <main> is hidden. Without it, the game is hidden
+    and this shows as a normal page instead.
+  -->
   <main id="main" class="container">
+    <h1>Nicholas Dang</h1>
+    <p class="tagline">Software Engineer</p>
 
-    <!-- About ---------------------------------------------------------- -->
-    <section id="about" class="intro" aria-label="About">
-      <h1>Nicholas Dang</h1>
-      <p class="tagline">Building software to solve problems.</p>
-
-      <!-- TODO: replace with two or three sentences about yourself. -->
-      <p>
-        I like turning a messy, manual task into a small tool that just works.
-        Below are the things I've built and where I've worked.
-        My code is on <a href="https://github.com/dang-nick">GitHub</a>.
-      </p>
-
-      <a class="button" href="https://www.linkedin.com/in/nicholasvdang/">Connect on LinkedIn</a>
-    </section>
-
-    <!-- Projects -------------------------------------------------------
-      Each project is a <details> element: the <summary> is always shown,
-      and the rest appears when the visitor clicks it. No JavaScript needed.
-      To add a project, copy one <li> block and change the text.
-    -->
-    <section id="projects" class="section">
-      <h2>Projects</h2>
-      <p class="section-intro">Things I've built on my own time. Click one for details.</p>
-
-      <ul class="entry-list project-list">
-        <!-- An unfinished project: the construction scene covers the whole
-             block. When it's done, swap this <li> for a normal one below. -->
-        <li class="wip-project">
-          <canvas class="wip-scene" width="128" height="72" aria-hidden="true"></canvas>
-          <div class="wip-sign">
-            <h3>Personal website</h3>
-            <p>Under construction</p>
-          </div>
+    <section id="about" class="section">
+      <h2>About</h2>
+      <ul class="entry-list" data-spots>
+        <!-- TODO: replace with two or three sentences about yourself. -->
+        <li>
+          <h3>Hi, I'm Nicholas</h3>
+          <p>I build software to solve problems. I like turning a messy, manual task into a small tool that just works.</p>
         </li>
         <li>
-          <details>
-            <summary>
-              <span class="summary-text">
-                <span class="project-title">
-                  <h3>Project name</h3>
-                </span>
-                <span class="summary-line">What it does, in one short sentence.</span>
-              </span>
-              <span class="toggle-icon" aria-hidden="true"></span>
-            </summary>
-            <div class="details-body">
-              <p>The problem it solves, how it works, and what you learned building it.</p>
-              <p class="meta">Language, framework</p>
-              <p class="entry-links">
-                <a href="https://github.com/dang-nick">Source code</a>
-              </p>
-            </div>
-          </details>
+          <h3>GitHub</h3>
+          <p>My code and personal projects.</p>
+          <p><a href="https://github.com/dang-nick">github.com/dang-nick</a></p>
+        </li>
+        <li>
+          <h3>LinkedIn</h3>
+          <p>Let's connect.</p>
+          <p><a href="https://www.linkedin.com/in/nicholasvdang/">linkedin.com/in/nicholasvdang</a></p>
         </li>
       </ul>
     </section>
 
-    <!-- Work -----------------------------------------------------------
-      One <li> per job, newest at the top. Copy a block to add another.
-      The <time> datetime attribute uses YYYY-MM so browsers and
-      search engines can read the date.
-    -->
+    <section id="projects" class="section">
+      <h2>Projects</h2>
+      <ul class="entry-list" data-spots>
+        <li>
+          <h3>Personal website</h3>
+          <p class="meta">Under construction</p>
+          <p>This site: a small pixel-art platform game.</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- One <li> per job, newest first. The <time> datetime attribute uses
+         YYYY-MM so browsers and search engines can read the date. -->
     <section id="work" class="section">
       <h2>Work</h2>
-      <p class="section-intro">Where I've worked, newest first.</p>
-
-      <ol class="work-list entry-list">
+      <ol class="work-list entry-list" data-spots>
         <li>
           <p class="meta"><time datetime="2025-05">May 2025</time> – now</p>
           <div>
@@ -167,7 +149,6 @@
         </li>
       </ol>
     </section>
-
   </main>
 
   <footer class="site-footer">

@@ -7,25 +7,24 @@ This is the source code for Nick's website. It is also an opportunity for me to 
 
 Plain HTML, CSS and a little vanilla JavaScript. No framework, no build step.
 
-The home page is a small pixel-art game: walk with **A/D** (or arrow keys), jump with **W/Space**, stand on a pipe and press **S** (or down arrow) to go into About, Projects or Work. **Esc** returns to the start. Phones get on-screen buttons. The game is the only navigation. If JavaScript fails to load, the page shows every section instead.
+The home page is a small pixel-art game: walk with **A/D** (or arrow keys), jump with **W/Space**, stand on a pipe and press **S** (or down arrow) to go into About, Projects or Work. **Esc** returns to the start. Phones get on-screen buttons. The game is the only navigation. Inside a room, walk up to a sign or desk and its text appears in a dialog box at the top of the game. If JavaScript fails to load, the page shows every section as plain text instead.
 
 | File | What it holds |
 | --- | --- |
 | `index.html` | The whole site: about, projects, work history |
 | `css/styles.css` | All styles. Colors are variables at the top; dark mode follows the system setting. |
 | `images/favicon.svg` | Browser tab icon |
-| `js/game.js` | The game: scenes, pipes, player movement, and controls |
-| `js/scenes.js` | The background for each place: night sky landing, brick About room, Projects construction site, Work office |
-| `js/pixels.js` | Shared pixel art: colors, sprites (the builder, crane, pipes) and drawing helpers |
-| `js/construction.js` | Draws the pixel-art construction scene shown over unfinished projects |
+| `js/game.js` | The game: scenes, pipes, player movement, controls, and the dialog box |
+| `js/scenes.js` | The background for each place (night sky landing, brick About room, Projects construction site, Work office), plus the signs and desks the player walks up to |
+| `js/pixels.js` | Shared pixel art: colors, sprites (the builder, pipes, dust) and drawing helpers |
 | `fonts/` | Press Start 2P arcade font for the scene's sign, plus its license (`OFL.txt`) |
 | `PRODUCT.md` | Who the site is for and the rules it follows (used by the Impeccable skill) |
 
 **Preview locally:** run `python3 -m http.server` in this folder and open http://localhost:8000.
 
-**Editing content:** HTML comments in `index.html` show where to add a project or job. Copy an existing `<li>` block and change the text. Projects open on click using the built-in `<details>` element. An unfinished project uses the `wip-project` block, which shows an animated pixel-art construction scene. The scene is drawn by `js/construction.js`, where each sprite is a small picture typed out as text (one character per pixel); swap it for a normal project block when it's done.
+**Editing content:** all the text lives in `<main>` in `index.html`. HTML comments show where to add a project or job: copy an existing `<li>` block and change the text. Each `<li>` in a `data-spots` list becomes one sign or desk in its room, spaced out evenly, so adding a job adds a desk.
 
-**Editing the game:** the content inside each room is the matching `<section>` in `index.html`, so editing text works the same in both modes. Pipe positions live in `LANDING_PIPES` and `ROOM_PIPES` near the top of `js/game.js`; if you move a pipe, update its label's `--x`/`--y` in `index.html` too.
+**Editing the game:** the game reads each room's text from the matching `<section>` in `index.html` and shows it in the dialog box. Pipe positions live in `LANDING_PIPES` and `ROOM_PIPES` near the top of `js/game.js`; if you move a pipe, update its label's `--x`/`--y` in `index.html` too.
 
 **Hosting:** GitHub Pages serves the repository root. In repo Settings > Pages, choose "Deploy from a branch" and select `main` / `/ (root)`.
 ## Agent skills for designing this site

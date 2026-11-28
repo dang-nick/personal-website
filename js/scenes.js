@@ -6,7 +6,8 @@
   stood on.
 
   Every function takes a painter (from pixels.js) and the current frame
-  number, which is used for small animations like twinkling stars.
+  number, which is used for small animations like twinkling stars. Rooms
+  also get stops: the x position of each sign or desk to draw.
 */
 
 import { COLORS } from "./pixels.js";
@@ -81,7 +82,7 @@ export function drawLanding(paint, frame) {
 
 /* ---- About: an underground brick room ----------------------------- */
 
-export function drawAbout(paint) {
+export function drawAbout(paint, frame, stops) {
   paint.block(0, 0, WIDTH, HEIGHT, COLORS.mortar);
   for (let row = 0; row * 8 < GROUND_Y; row++) {
     const offset = row % 2 === 0 ? 0 : 8;
@@ -90,6 +91,17 @@ export function drawAbout(paint) {
     }
   }
   drawStoneGround(paint);
+  stops.forEach((x) => drawWoodSign(paint, x));
+}
+
+// A wooden sign on a post, with a few dark "words" carved into it.
+function drawWoodSign(paint, x) {
+  const { block } = paint;
+  block(x - 1, GROUND_Y - 16, 3, 16, SCENE_COLORS.deskDark); // post
+  block(x - 11, GROUND_Y - 28, 22, 13, SCENE_COLORS.deskDark); // edge
+  block(x - 10, GROUND_Y - 27, 20, 11, SCENE_COLORS.desk);
+  block(x - 7, GROUND_Y - 24, 14, 1, SCENE_COLORS.deskDark);
+  block(x - 7, GROUND_Y - 21, 10, 1, SCENE_COLORS.deskDark);
 }
 
 /* ---- Projects: an outdoor construction site at dusk --------------- */
@@ -105,7 +117,7 @@ const CONE = [
   "DDDDDDD",
 ];
 
-export function drawProjects(paint, frame) {
+export function drawProjects(paint, frame, stops) {
   drawDuskSky(paint, frame);
   drawSteelFrame(paint);
   drawTowerCrane(paint, frame);
@@ -116,6 +128,19 @@ export function drawProjects(paint, frame) {
   drawBarrier(paint, 88, GROUND_Y);
   paint.sprite(CONE, 236, GROUND_Y - 8);
   paint.sprite(CONE, 246, GROUND_Y - 8);
+  stops.forEach((x) => drawSiteSign(paint, x));
+}
+
+// A white site board on two posts, with an orange safety stripe on top.
+function drawSiteSign(paint, x) {
+  const { block } = paint;
+  block(x - 9, GROUND_Y - 16, 2, 16, COLORS.cable); // posts
+  block(x + 7, GROUND_Y - 16, 2, 16, COLORS.cable);
+  block(x - 12, GROUND_Y - 30, 24, 16, SCENE_COLORS.concreteDark); // edge
+  block(x - 11, GROUND_Y - 29, 22, 14, COLORS.dust);
+  for (let i = 0; i < 22; i += 4) block(x - 11 + i, GROUND_Y - 29, 2, 3, COLORS.orange);
+  block(x - 8, GROUND_Y - 23, 16, 1, SCENE_COLORS.concrete);
+  block(x - 8, GROUND_Y - 20, 11, 1, SCENE_COLORS.concrete);
 }
 
 // The sky gets lighter toward the horizon. Where two bands meet, a row of
@@ -262,7 +287,7 @@ const PLANT = [
   "...rr...",
 ];
 
-export function drawWork(paint, frame) {
+export function drawWork(paint, frame, stops) {
   const { block } = paint;
 
   // Wall with tall panels
@@ -284,8 +309,7 @@ export function drawWork(paint, frame) {
     block(x + ((x / 4) % 2) * 2, GROUND_Y + 4 + ((x / 4) % 3) * 4, 1, 1, SCENE_COLORS.carpetDark);
   }
 
-  drawDesk(paint, frame, 82);
-  drawDesk(paint, frame, 146);
+  stops.forEach((x) => drawDesk(paint, frame, x - 12));
   paint.sprite(PLANT, 6, GROUND_Y - 12);
   drawWaterCooler(paint, 236);
   drawClock(paint, 234, 20);
@@ -318,32 +342,33 @@ function drawCityWindow(paint, frame, x, y, width, height) {
   for (let bar = 1; bar < 4; bar++) block(x + (width / 4) * bar - 1, y, 2, height, SCENE_COLORS.frame);
 }
 
-// A desk with a computer and a chair. The screen shows scrolling "code".
+// A desk with a computer and a chair, 24 pixels wide. The screen shows
+// scrolling "code".
 function drawDesk(paint, frame, x) {
   const { block } = paint;
   const top = GROUND_Y - 16;
 
   // Monitor
-  block(x + 12, top - 13, 16, 11, SCENE_COLORS.chair);
-  block(x + 13, top - 12, 14, 9, SCENE_COLORS.screenDark);
+  block(x + 5, top - 12, 14, 10, SCENE_COLORS.chair);
+  block(x + 6, top - 11, 12, 8, SCENE_COLORS.screenDark);
   const scroll = Math.floor(frame / 30);
   for (let row = 0; row < 4; row++) {
-    const length = 3 + ((row + scroll + x) % 4) * 2;
-    block(x + 14 + (row % 2) * 2, top - 11 + row * 2, length, 1, SCENE_COLORS.screen);
+    const length = 3 + ((row + scroll + x) % 3) * 2;
+    block(x + 7 + (row % 2) * 2, top - 10 + row * 2, length, 1, SCENE_COLORS.screen);
   }
-  block(x + 19, top - 2, 2, 2, SCENE_COLORS.chair); // stand
+  block(x + 11, top - 2, 2, 2, SCENE_COLORS.chair); // stand
 
   // Desk top and legs
-  block(x, top, 40, 3, SCENE_COLORS.desk);
-  block(x, top + 3, 40, 1, SCENE_COLORS.deskDark);
-  block(x + 2, top + 4, 2, 12, SCENE_COLORS.deskDark);
-  block(x + 36, top + 4, 2, 12, SCENE_COLORS.deskDark);
+  block(x, top, 24, 3, SCENE_COLORS.desk);
+  block(x, top + 3, 24, 1, SCENE_COLORS.deskDark);
+  block(x + 1, top + 4, 2, 12, SCENE_COLORS.deskDark);
+  block(x + 21, top + 4, 2, 12, SCENE_COLORS.deskDark);
 
   // Chair, pulled up to the desk
-  block(x + 28, top - 8, 3, 14, SCENE_COLORS.chair);
-  block(x + 22, top + 5, 10, 3, SCENE_COLORS.chair);
-  block(x + 26, top + 8, 2, 6, SCENE_COLORS.chair);
-  block(x + 22, top + 14, 10, 2, SCENE_COLORS.chair);
+  block(x + 20, top - 8, 3, 14, SCENE_COLORS.chair);
+  block(x + 14, top + 5, 10, 3, SCENE_COLORS.chair);
+  block(x + 18, top + 8, 2, 6, SCENE_COLORS.chair);
+  block(x + 14, top + 14, 10, 2, SCENE_COLORS.chair);
 }
 
 function drawWaterCooler(paint, x) {
