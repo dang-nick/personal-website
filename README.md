@@ -2,3 +2,16 @@
 This is the source code for Nick's website. It is also an opportunity for me to practice and learning using git.
 
 "Fixed vs Growth Mindset"
+## Agent skills for designing this site
+
+Project-scoped agent skills are installed in this repo so AI coding agents (GitHub Copilot, Claude Code) can help build or redesign the website.
+
+| Skill | Source | Location |
+| --- | --- | --- |
+| Emil Kowalski's design skills (`emil-design-eng`, `animate`, `apple-design`, `learn-taste`, `review-animations`, and more) | [emilkowalski/skills](https://github.com/emilkowalski/skills) | `.agents/skills/` (Copilot), `.claude/skills/` (Claude) |
+| Impeccable (`impeccable`, plus `impeccable-*` agents and hooks) | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | `.github/skills/impeccable`, `.github/agents/`, `.github/hooks/` (Copilot); `.claude/skills/impeccable`, `.claude/agents/` (Claude) |
+| Taste (`design-taste-frontend`) | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | `.agents/skills/design-taste-frontend`, `.claude/skills/design-taste-frontend` |
+
+**How to use:** skills load automatically when relevant, or invoke one by name in your agent's chat, for example `/emil-design-eng`, `/design-taste-frontend`, or `/impeccable`. Start Impeccable with `/impeccable init` to set up design context.
+
+**Updating:** `npx skills update -p` refreshes the skills tracked in `skills-lock.json`; re-run `npx impeccable install -y --providers=copilot,claude --scope=project --force` for Impeccable.
