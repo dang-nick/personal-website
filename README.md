@@ -14,9 +14,9 @@ The home page is a small pixel-art game: walk with **A/D** (or arrow keys), jump
 | `index.html` | The whole site: about, projects, work history |
 | `css/styles.css` | All styles. Colors are variables at the top; dark mode follows the system setting. |
 | `images/favicon.svg` | Browser tab icon |
-| `js/game.js` | The game: scenes, pipes, player movement, controls, and the dialog box |
+| `js/game.js` | The game: scenes, pipes, the player (a builder, or a golfer in About), controls, and the dialog box |
 | `js/scenes.js` | The background for each place (night sky landing, About golf course, Projects construction site, Work office), plus the signs and desks the player walks up to |
-| `js/pixels.js` | Shared pixel art: colors, sprites (the builder, pipes, dust) and drawing helpers |
+| `js/pixels.js` | Shared pixel art: colors, the dust sprite and drawing helpers |
 | `fonts/` | Press Start 2P arcade font for the scene's sign, plus its license (`OFL.txt`) |
 | `PRODUCT.md` | Who the site is for and the rules it follows (used by the Impeccable skill) |
 

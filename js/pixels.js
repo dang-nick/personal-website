@@ -31,6 +31,11 @@ export const COLORS = {
   pipe: "#3fa34d",
   pipeLight: "#8fdc6a",
   pipeDark: "#1f6b2e",
+  hat: "#141418",
+  shirt: "#d42a2a",
+  shirtDark: "#9a1b1b",
+  pants: "#8a8f96",
+  belt: "#3a3d42",
   pipeEdge: "#0f3a18",
 };
 
@@ -52,6 +57,11 @@ export const PALETTE = {
   g: COLORS.pipe, // leaf green
   P: COLORS.pipeDark,
   r: COLORS.orangeDark,
+  H: COLORS.hat,
+  R: COLORS.shirt,
+  M: COLORS.shirtDark,
+  p: COLORS.pants,
+  q: COLORS.belt,
 };
 
 // Two frames: a small puff and a big puff.

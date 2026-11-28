@@ -71,8 +71,12 @@ const ROOM_PIPES = [
   { center: 216, height: 24, target: "landing" },
 ];
 
-/* The player: a builder in a hard hat, 12 x 16 pixels, facing right. */
-const BODY = [
+/*
+  The player, 12 x 16 pixels, facing right. A body (head and shirt) sits
+  on one of three leg poses. Everywhere it's a builder in a hard hat; on
+  the golf course in About it's a golfer.
+*/
+const BUILDER_BODY = [
   "....LLLL....",
   "...LYYYYY...",
   "..YYYYYYYY..",
@@ -85,36 +89,71 @@ const BODY = [
   "..kOONNOOk..",
   "..kONNNNOk..",
 ];
-const LEGS_STANDING = [
-  "...NNNNNN...",
-  "...NN..NN...",
-  "...NN..NN...",
-  "...bb..bb...",
-  "...bbb.bbb..",
-];
-const LEGS_APART = [
-  "...NNNNNN...",
-  "..NNN..NNN..",
-  ".NN......NN.",
-  ".bb......bb.",
-  ".bbb.....bbb",
-];
-const LEGS_TOGETHER = [
-  "...NNNNNN...",
-  "....NNNN....",
-  "....NNNN....",
-  "....bbbb....",
-  "....bbbbb...",
-];
-const POSES_RIGHT = {
-  standing: [...BODY, ...LEGS_STANDING],
-  apart: [...BODY, ...LEGS_APART],
-  together: [...BODY, ...LEGS_TOGETHER],
+const BUILDER_LEGS = {
+  standing: [
+    "...NNNNNN...",
+    "...NN..NN...",
+    "...NN..NN...",
+    "...bb..bb...",
+    "...bbb.bbb..",
+  ],
+  apart: [
+    "...NNNNNN...",
+    "..NNN..NNN..",
+    ".NN......NN.",
+    ".bb......bb.",
+    ".bbb.....bbb",
+  ],
+  together: [
+    "...NNNNNN...",
+    "....NNNN....",
+    "....NNNN....",
+    "....bbbb....",
+    "....bbbbb...",
+  ],
 };
-const POSES_LEFT = {
-  standing: mirror(POSES_RIGHT.standing),
-  apart: mirror(POSES_RIGHT.apart),
-  together: mirror(POSES_RIGHT.together),
+
+// Black cap with the brim to the front, and a red polo.
+const GOLFER_BODY = [
+  "............",
+  "....HHHH....",
+  "...HHHHHH...",
+  "...HHHHHHHHH",
+  "...hkkkek...",
+  "...hkkkkkk..",
+  "....kkkkk...",
+  "...RRMMRR...",
+  "..RRRRMRRR..",
+  "..kRRRRRRk..",
+  "..kRRRRRRk..",
+];
+
+// The same legs in gray pants, a black belt and white golf shoes.
+const GOLFER_LEGS = {};
+for (const [pose, rows] of Object.entries(BUILDER_LEGS)) {
+  GOLFER_LEGS[pose] = rows.map((row, i) =>
+    (i === 0 ? row.replaceAll("N", "q") : row.replaceAll("N", "p")).replaceAll("b", "w"),
+  );
+}
+
+// Builds every pose, facing both ways, for one outfit.
+function makePoses(body, legs) {
+  const right = {
+    standing: [...body, ...legs.standing],
+    apart: [...body, ...legs.apart],
+    together: [...body, ...legs.together],
+  };
+  const left = {
+    standing: mirror(right.standing),
+    apart: mirror(right.apart),
+    together: mirror(right.together),
+  };
+  return { right, left };
+}
+
+const OUTFITS = {
+  builder: makePoses(BUILDER_BODY, BUILDER_LEGS),
+  golfer: makePoses(GOLFER_BODY, GOLFER_LEGS),
 };
 
 // Keyboard keys and the action each one does.
@@ -424,7 +463,8 @@ function startGame() {
   }
 
   function drawPlayer() {
-    const poses = player.facing === "left" ? POSES_LEFT : POSES_RIGHT;
+    const outfit = scene === "about" ? OUTFITS.golfer : OUTFITS.builder;
+    const poses = player.facing === "left" ? outfit.left : outfit.right;
     let pose = poses.standing;
     if (state === "play" && !player.onGround) pose = poses.apart;
     else if (player.vx !== 0) pose = Math.floor(player.walked / 6) % 2 ? poses.apart : poses.together;
