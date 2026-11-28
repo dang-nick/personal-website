@@ -411,12 +411,29 @@ kbd {
     display: block;
   }
 
+  /* The game fills the screen so the buttons can sit at the bottom,
+     where thumbs rest. The links move up top, out of their way. */
+  body.game-on .game {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin-top: 0;
+  }
+
+  body.game-on .site-footer {
+    order: -1;
+    margin-top: 0;
+    border-top: 0;
+    padding: 0.25rem 0;
+  }
+
   .touch-controls {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 1.25rem;
-    padding-inline: 0.5rem;
+    /* Centered in the space between the game and the bottom edge */
+    margin-block: auto;
+    padding: 1.5rem 0 max(1.5rem, env(safe-area-inset-bottom));
   }
 }
 
@@ -437,105 +454,76 @@ kbd {
   font: inherit;
 }
 
-/* D-pad: a plus shape on a 3 x 3 grid. The corners stay empty. */
-.dpad {
-  --arm: 3.5rem;
-  display: grid;
-  grid-template-columns: repeat(3, var(--arm));
-  grid-template-rows: repeat(3, var(--arm));
-  grid-template-areas:
-    ".    up    ."
-    "left mid   right"
-    ".    down  .";
-  filter: drop-shadow(0 4px 0 #0d0f12);
+/* Left and right: two dark rounded keys */
+.move-buttons {
+  display: flex;
+  gap: 0.5rem;
 }
 
-.dpad-up { grid-area: up; border-radius: 6px 6px 0 0; }
-.dpad-left { grid-area: left; border-radius: 6px 0 0 6px; }
-.dpad-right { grid-area: right; border-radius: 0 6px 6px 0; }
-.dpad-down { grid-area: down; border-radius: 0 0 6px 6px; }
-
-.dpad button,
-.dpad-center {
+.move-buttons button {
   position: relative;
+  width: 4.25rem;
+  height: 4.25rem;
+  border-radius: 14px;
   background: #2b2f36;
+  box-shadow: 0 4px 0 #0d0f12;
 }
 
-.dpad-center {
-  grid-area: mid;
-}
-
-/* A small triangle pointing out of each arm */
-.dpad button::after {
+/* A triangle pointing left or right */
+.move-buttons button::after {
   content: "";
   position: absolute;
   inset: 0;
   margin: auto;
-  width: 0.9rem;
-  height: 0.9rem;
-  background: #5b616c;
-  clip-path: polygon(50% 15%, 90% 85%, 10% 85%);
+  width: 1.25rem;
+  height: 1.25rem;
+  background: #7a808b;
+  clip-path: polygon(85% 10%, 85% 90%, 15% 50%);
 }
 
-.dpad-down::after { rotate: 180deg; }
-.dpad-left::after { rotate: -90deg; }
-.dpad-right::after { rotate: 90deg; }
-
-.dpad button[data-pressed] {
-  background: #1d2025;
+.move-right::after {
+  rotate: 180deg;
 }
 
-/* A and B: round maroon buttons, set on a slant like a Game Boy */
+/* Jump and Enter: round maroon buttons */
 .ab-buttons {
   display: flex;
-  gap: 1rem;
-  rotate: -25deg;
+  gap: 0.5rem;
 }
 
 .ab-buttons button {
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 4.25rem;
+  height: 4.25rem;
   border-radius: 50%;
   background: #a3245b;
   box-shadow: 0 4px 0 #5e1233;
   color: #f4d7e3;
-  font: 1rem "Press Start 2P", ui-monospace, monospace;
-  rotate: 25deg; /* keep the letters upright */
+  font: 0.625rem "Press Start 2P", ui-monospace, monospace;
+  text-transform: uppercase;
 }
 
 /* Smaller on narrow phones so both sides still fit */
 @media (max-width: 370px) {
-  .dpad {
-    --arm: 3rem;
-  }
-
+  .move-buttons button,
   .ab-buttons button {
-    width: 3.75rem;
-    height: 3.75rem;
+    width: 3.5rem;
+    height: 3.5rem;
   }
 }
 
-.button-a {
-  translate: 0 -0.5rem;
+/* Jump sits higher than Enter, like the slant on a Game Boy */
+.button-enter {
+  margin-top: 2rem;
 }
 
-.button-b {
-  translate: 0 0.5rem;
+.button-jump {
+  margin-bottom: 2rem;
 }
 
 /* Pressed: the button sinks into its shadow. Uses the data attribute
    from game.js so a finger sliding between buttons shows correctly. */
-.dpad button[data-pressed] {
-  translate: 0 2px;
-}
-
-.button-a[data-pressed] {
-  translate: 0 calc(-0.5rem + 4px);
-  box-shadow: none;
-}
-
-.button-b[data-pressed] {
-  translate: 0 calc(0.5rem + 4px);
+.touch-controls button[data-pressed] {
+  translate: 0 4px;
   box-shadow: none;
 }
 
