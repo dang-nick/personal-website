@@ -1,0 +1,268 @@
+/*
+  Site styles
+  -----------
+  1. Colors (light and dark)
+  2. Base elements
+  3. Layout: header, main, footer
+  4. Page pieces: home, project and work lists
+  5. Accessibility helpers
+*/
+
+/* 1. Colors ------------------------------------------------------------
+   Every color on the site comes from these variables.
+   Change a value here and it updates everywhere. */
+:root {
+  --color-bg: #f6f7f4;
+  --color-text: #222222;
+  --color-muted: #5b605b;
+  --color-accent: #2a5b8c;
+  --color-on-accent: #ffffff; /* text on top of the accent color */
+  --color-line: #e0e3dd;
+
+  --max-width: 42rem;
+  --space: 1.5rem;
+
+  /* A quick-start, soft-finish curve for small interactions. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Dark mode follows the visitor's system setting. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #141815;
+    --color-text: #e8ece9;
+    --color-muted: #9da59f;
+    --color-accent: #8ab8e6;
+    --color-on-accent: #141815;
+    --color-line: #2a302c;
+  }
+}
+
+/* 2. Base elements ----------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light dark;
+  accent-color: var(--color-accent);
+  -webkit-text-size-adjust: 100%;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2 {
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2rem, 6vw, 2.5rem);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.125rem;
+  margin: 0 0 0.25rem;
+}
+
+p {
+  margin: 0 0 1rem;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* Hover effects only on devices with a mouse, so taps on phones don't "stick". */
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+ul,
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* 3. Layout -------------------------------------------------------------
+   One centered column, the same width on every page. */
+.container {
+  max-width: var(--max-width);
+  margin-inline: auto;
+  padding-inline: var(--space);
+}
+
+.site-header {
+  padding: 1rem 0;
+}
+
+.site-nav ul,
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+/* Nav and footer links are 44px tall so they are easy to tap on a phone. */
+.site-nav a,
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.site-nav a {
+  color: var(--color-muted);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-nav a:hover {
+    color: var(--color-text);
+  }
+}
+
+/* aria-current="page" marks the page you are on. */
+.site-nav a[aria-current="page"] {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+main {
+  padding: 3rem 0 4rem;
+}
+
+.page-intro {
+  color: var(--color-muted);
+  margin: 0.5rem 0 2.5rem;
+}
+
+.site-footer {
+  border-top: 1px solid var(--color-line);
+  padding: 0.5rem 0 2rem;
+  font-size: 0.9375rem;
+}
+
+/* 4. Page pieces ------------------------------------------------------- */
+
+/* Home: the one-line description under your name */
+.tagline {
+  color: var(--color-muted);
+  font-size: 1.25rem;
+  margin: 0.5rem 0 2.5rem;
+}
+
+/* The main call to action. It shrinks slightly when pressed
+   so the click feels acknowledged. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 1rem;
+  padding: 0 1.25rem;
+  border-radius: 6px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 160ms var(--ease-out), opacity 150ms ease;
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    opacity: 0.9;
+  }
+}
+
+/* Projects and work history share the same list style. */
+.entry-list > li {
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.entry-list p:last-child {
+  margin-bottom: 0;
+}
+
+.meta {
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.entry-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.work-list .meta {
+  margin-bottom: 0.25rem;
+}
+
+/* Work history: dates sit in a left column on wider screens. */
+@media (min-width: 40rem) {
+  .work-list > li {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: 1.5rem;
+  }
+}
+
+/* 5. Accessibility helpers ---------------------------------------------- */
+
+/* Hidden off-screen until a keyboard user presses Tab. */
+.skip-link {
+  position: absolute;
+  left: var(--space);
+  top: -100px;
+  padding: 0.5rem 1rem;
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* A clear outline for keyboard users only. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Respect visitors who ask for less motion: keep color fades, drop movement. */
+@media (prefers-reduced-motion: reduce) {
+  .button:active {
+    transform: none;
+  }
+}
