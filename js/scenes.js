@@ -143,11 +143,11 @@ export function drawAbout(paint, frame, stops) {
 
   drawTurfGround(paint);
 
-  // The tee box: two markers and a ball sitting on a tee
-  drawTeeMarker(paint, 100);
-  drawTeeMarker(paint, 156);
-  paint.block(150, GROUND_Y - 3, 2, 2, SCENE_COLORS.cloud);
-  paint.block(150, GROUND_Y - 1, 2, 1, SCENE_COLORS.desk);
+  // The tee box, right of the sign: two blue markers and a ball on a tee
+  drawTeeMarker(paint, 108);
+  drawTeeMarker(paint, 144);
+  paint.block(126, GROUND_Y - 3, 2, 2, SCENE_COLORS.cloud);
+  paint.block(126, GROUND_Y - 1, 2, 1, SCENE_COLORS.desk);
 
   stops.forEach((x) => drawHoleSign(paint, x));
 }
@@ -236,10 +236,10 @@ function drawTurfGround(paint) {
   }
 }
 
-// A red ball-shaped tee marker sitting on the grass.
+// A blue ball-shaped tee marker (the back tees) sitting on the grass.
 function drawTeeMarker(paint, x) {
-  paint.block(x, GROUND_Y - 3, 3, 2, SCENE_COLORS.flag);
-  paint.block(x, GROUND_Y - 1, 3, 1, COLORS.orangeDark);
+  paint.block(x, GROUND_Y - 3, 3, 2, SCENE_COLORS.water);
+  paint.block(x, GROUND_Y - 1, 3, 1, COLORS.door);
 }
 
 /*

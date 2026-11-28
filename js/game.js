@@ -35,8 +35,10 @@ const PIPE_SPEED = 0.75; // sliding in and out of pipes
 const LOADING_TIME = 900; // milliseconds on the black "Loading" screen
 
 // hint is shown under the room's name until you walk up to something.
+// stopsAt (optional) sets the x of each sign or desk; otherwise they are
+// spread out evenly.
 const ROOMS = {
-  about: { name: "About", hint: "Walk up to the sign" },
+  about: { name: "About", hint: "Walk up to the sign", stopsAt: [76] },
   projects: { name: "Projects", hint: "Walk up to the sign" },
   work: { name: "Work", hint: "Walk up to a desk" },
 };
@@ -196,7 +198,11 @@ function startGame() {
   function findStops(room) {
     const items = [...document.querySelectorAll(`#${room} [data-spots] > li`)];
     const gap = (STOPS_END - STOPS_START) / items.length;
-    return items.map((item, i) => ({ x: Math.round(STOPS_START + gap * (i + 0.5)), item }));
+    const fixed = ROOMS[room].stopsAt ?? []; // a room can place its stops by hand
+    return items.map((item, i) => ({
+      x: fixed[i] ?? Math.round(STOPS_START + gap * (i + 0.5)),
+      item,
+    }));
   }
 
   function sceneFromUrl() {
