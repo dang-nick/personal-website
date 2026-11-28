@@ -396,6 +396,19 @@ body.game-on main {
   padding-top: 2rem;
 }
 
+/* The start screen fits in one window with no scrolling: the footer is
+   pushed to the bottom, and the empty <main> takes no space. */
+body.game-on[data-scene="landing"] {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+body.game-on[data-scene="landing"] main {
+  flex: 1;
+  padding: 0;
+}
+
 /* Line the footer up with the wider game. */
 body.game-on .site-footer .container {
   max-width: 60rem;
@@ -412,8 +425,11 @@ body.game-on[data-scene="work"] #work {
   margin-top: 0;
 }
 
+/* The game is 16:9. On short screens it narrows so the whole start screen
+   (game, help line and footer, about 11rem) still fits without scrolling. */
 .game {
-  max-width: 60rem;
+  width: 100%;
+  max-width: min(60rem, (100dvh - 11rem) * 16 / 9 + 2 * var(--space));
   margin: 2rem auto 0;
   padding-inline: var(--space);
 }
