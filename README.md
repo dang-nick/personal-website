@@ -7,7 +7,7 @@ This is the source code for Nick's website. It is also an opportunity for me to 
 
 Plain HTML, CSS and a little vanilla JavaScript. No framework, no build step.
 
-The home page is a small pixel-art game: walk with **A/D** (or arrow keys), jump with **W/Space**, stand on a pipe and press **S** (or down arrow) to go into About, Projects or Work. **Esc** returns to the start. Phones get Game Boy style buttons: a D-pad, A to jump and B to go back. The game is the only navigation. Inside a room, walk up to a sign or desk and its text appears in a dialog box at the top of the game. If JavaScript fails to load, the page shows every section as plain text instead.
+The home page is a small pixel-art game: walk with **A/D** (or arrow keys), jump with **W/Space**, stand on a pipe and press **S** (or down arrow) to go into About, Projects or Work. **Esc** returns to the start. Phones get Game Boy style buttons at the bottom of the screen: left and right, Jump, and Enter to go into a pipe. The game is the only navigation. Inside a room, walk up to a sign or desk and its text appears in a dialog box at the top of the game. If JavaScript fails to load, the page shows every section as plain text instead.
 
 | File | What it holds |
 | --- | --- |
