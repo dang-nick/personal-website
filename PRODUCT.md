@@ -24,7 +24,7 @@ A personal portfolio for Nicholas Dang: who he is, what he has built, and where 
 
 ## Capabilities and Constraints
 
-- Three pages: Home, Projects, Work.
+- One page with three sections: About, Projects, Work. The user tried separate pages and chose a single page.
 - Links: GitHub (https://github.com/dang-nick) and LinkedIn (https://www.linkedin.com/in/nicholasvdang/).
 - Main action: visit LinkedIn.
 - No JavaScript unless a feature truly needs it.

@@ -19,28 +19,86 @@
   <header class="site-header">
     <nav class="site-nav container" aria-label="Main">
       <ul>
-        <li><a href="index.html" aria-current="page">Home</a></li>
-        <li><a href="projects.html">Projects</a></li>
-        <li><a href="work.html">Work</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#work">Work</a></li>
+        <li><a href="https://www.linkedin.com/in/nicholasvdang/">LinkedIn</a></li>
       </ul>
     </nav>
   </header>
 
   <main id="main" class="container">
-    <h1>Nicholas Dang</h1>
-    <p class="tagline">Building software to solve problems.</p>
 
-    <!-- TODO: replace with two or three sentences about yourself. -->
-    <p>
-      I like turning a messy, manual task into a small tool that just works.
-      This site lists the things I've built and where I've worked.
-    </p>
-    <p>
-      See my <a href="projects.html">projects</a> and <a href="work.html">work history</a>,
-      or browse my code on <a href="https://github.com/dang-nick">GitHub</a>.
-    </p>
+    <!-- About ---------------------------------------------------------- -->
+    <section aria-label="About">
+      <h1>Nicholas Dang</h1>
+      <p class="tagline">Building software to solve problems.</p>
 
-    <a class="button" href="https://www.linkedin.com/in/nicholasvdang/">Connect on LinkedIn</a>
+      <!-- TODO: replace with two or three sentences about yourself. -->
+      <p>
+        I like turning a messy, manual task into a small tool that just works.
+        Below are the things I've built and where I've worked.
+        My code is on <a href="https://github.com/dang-nick">GitHub</a>.
+      </p>
+
+      <a class="button" href="https://www.linkedin.com/in/nicholasvdang/">Connect on LinkedIn</a>
+    </section>
+
+    <!-- Projects -------------------------------------------------------
+      One <li> per project. Copy a block to add another.
+      Keep each description to one or two plain sentences:
+      what it does and what problem it solves.
+    -->
+    <section id="projects" class="section">
+      <h2>Projects</h2>
+      <p class="section-intro">Things I've built on my own time.</p>
+
+      <ul class="entry-list">
+        <li>
+          <h3>Personal website</h3>
+          <p>The site you're reading. Plain HTML and CSS, no build step, light and dark mode.</p>
+          <p class="meta">HTML, CSS</p>
+          <p class="entry-links">
+            <a href="https://github.com/dang-nick/personal-website">Source code</a>
+          </p>
+        </li>
+        <li>
+          <h3>Project name</h3>
+          <p>What it does, and the problem it solves, in one sentence.</p>
+          <p class="meta">Language, framework</p>
+          <p class="entry-links">
+            <a href="https://github.com/dang-nick">Source code</a>
+          </p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Work -----------------------------------------------------------
+      One <li> per job, newest at the top. Copy a block to add another.
+      The <time> datetime attribute uses YYYY-MM so browsers and
+      search engines can read the date.
+    -->
+    <section id="work" class="section">
+      <h2>Work</h2>
+      <p class="section-intro">Where I've worked, newest first.</p>
+
+      <ol class="work-list entry-list">
+        <li>
+          <p class="meta"><time datetime="2024-01">2024</time> – now</p>
+          <div>
+            <h3>Job title, Company</h3>
+            <p>What you worked on and what changed because of it, in one or two sentences.</p>
+          </div>
+        </li>
+        <li>
+          <p class="meta"><time datetime="2021-06">2021</time> – <time datetime="2023-12">2023</time></p>
+          <div>
+            <h3>Job title, Company</h3>
+            <p>What you worked on and what changed because of it, in one or two sentences.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
   </main>
 
   <footer class="site-footer">

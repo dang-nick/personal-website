@@ -67,7 +67,8 @@ body {
 }
 
 h1,
-h2 {
+h2,
+h3 {
   line-height: 1.25;
   text-wrap: balance;
 }
@@ -78,7 +79,15 @@ h1 {
   margin: 0;
 }
 
+/* Section headings: "Projects", "Work" */
 h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.5rem;
+}
+
+/* Item headings: a project name, a job title */
+h3 {
   font-size: 1.125rem;
   margin: 0 0 0.25rem;
 }
@@ -109,7 +118,7 @@ ol {
 }
 
 /* 3. Layout -------------------------------------------------------------
-   One centered column, the same width on every page. */
+   One centered column for the whole page. */
 .container {
   max-width: var(--max-width);
   margin-inline: auto;
@@ -147,19 +156,20 @@ ol {
   }
 }
 
-/* aria-current="page" marks the page you are on. */
-.site-nav a[aria-current="page"] {
-  color: var(--color-text);
-  font-weight: 600;
-}
-
 main {
   padding: 3rem 0 4rem;
 }
 
-.page-intro {
+/* Space between the page's sections. scroll-margin-top leaves a little
+   room above a section when you jump to it from the nav. */
+.section {
+  margin-top: 5rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.section-intro {
   color: var(--color-muted);
-  margin: 0.5rem 0 2.5rem;
+  margin-bottom: 1.5rem;
 }
 
 .site-footer {
@@ -216,6 +226,7 @@ main {
 .meta {
   color: var(--color-muted);
   font-size: 0.9375rem;
+  margin-bottom: 0.5rem;
 }
 
 .entry-links {

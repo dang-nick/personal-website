@@ -9,16 +9,14 @@ Plain HTML and CSS. No framework, no build step, no JavaScript.
 
 | File | What it holds |
 | --- | --- |
-| `index.html` | Home: name, short bio, LinkedIn link |
-| `projects.html` | Personal projects |
-| `work.html` | Work history |
+| `index.html` | The whole site: about, projects, work history |
 | `css/styles.css` | All styles. Colors are variables at the top; dark mode follows the system setting. |
 | `images/favicon.svg` | Browser tab icon |
 | `PRODUCT.md` | Who the site is for and the rules it follows (used by the Impeccable skill) |
 
 **Preview locally:** run `python3 -m http.server` in this folder and open http://localhost:8000.
 
-**Editing content:** each page has HTML comments showing where to add a project or job. Copy an existing `<li>` block and change the text. The header and footer are repeated on every page, so a nav change has to be made in all three files.
+**Editing content:** HTML comments in `index.html` show where to add a project or job. Copy an existing `<li>` block and change the text.
 
 **Hosting:** GitHub Pages serves the repository root. In repo Settings > Pages, choose "Deploy from a branch" and select `main` / `/ (root)`.
 ## Agent skills for designing this site
