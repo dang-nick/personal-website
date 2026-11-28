@@ -7,14 +7,14 @@ This is the source code for Nick's website. It is also an opportunity for me to 
 
 Plain HTML, CSS and a little vanilla JavaScript. No framework, no build step.
 
-The home page is a small pixel-art game: walk with **A/D** (or arrow keys), jump with **W/Space**, stand on a pipe and press **S** (or down arrow) to go into About, Projects or Work. **Esc** returns to the start. Phones get on-screen buttons. The "Plain version" link in the nav turns the game off and shows the normal one-page site; the choice is remembered.
+The home page is a small pixel-art game: walk with **A/D** (or arrow keys), jump with **W/Space**, stand on a pipe and press **S** (or down arrow) to go into About, Projects or Work. **Esc** returns to the start. Phones get on-screen buttons. The game is the only navigation. If JavaScript fails to load, the page shows every section instead.
 
 | File | What it holds |
 | --- | --- |
 | `index.html` | The whole site: about, projects, work history |
 | `css/styles.css` | All styles. Colors are variables at the top; dark mode follows the system setting. |
 | `images/favicon.svg` | Browser tab icon |
-| `js/game.js` | The game: scenes, pipes, player movement, controls, and switching between game and plain mode |
+| `js/game.js` | The game: scenes, pipes, player movement, and controls |
 | `js/scenes.js` | The background for each place: night sky landing, brick About room, Projects construction site, Work office |
 | `js/pixels.js` | Shared pixel art: colors, sprites (the builder, crane, pipes) and drawing helpers |
 | `js/construction.js` | Draws the pixel-art construction scene shown over unfinished projects |

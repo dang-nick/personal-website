@@ -16,8 +16,8 @@
   the front one has the player and pipes. The titles sit between them, so
   the player is always drawn in front of the text.
 
-  Pressing "Skip the game" or "Plain version" turns the game off and shows
-  the normal one-page site.
+  If this script doesn't run, the game stays hidden and the page shows
+  every section, so the content is never lost.
 */
 
 import { COLORS, DUST, createPainter, mirror } from "./pixels.js";
@@ -120,8 +120,6 @@ function startGame() {
   const roomText = game.querySelector("[data-scene-text='room']");
   const roomName = game.querySelector(".game-room-name");
   const status = game.querySelector(".game-status");
-  const modeToggle = document.querySelector(".mode-toggle");
-  const skipLink = document.querySelector(".skip-link");
 
   const back = createPainter(backCanvas.getContext("2d"));
   const frontContext = frontCanvas.getContext("2d");
@@ -426,12 +424,8 @@ function startGame() {
 
   /* ---- Controls --------------------------------------------------- */
 
-  function isPlaying() {
-    return document.body.classList.contains("game-on");
-  }
-
   function handleKey(event, pressed) {
-    if (!isPlaying() || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
 
     if (pressed && event.key === "Escape" && scene !== "landing") {
       travelTo("landing");
@@ -481,47 +475,11 @@ function startGame() {
   });
 
   // The back and forward buttons move between rooms.
-  window.addEventListener("popstate", () => {
-    if (isPlaying()) warpTo(sceneFromUrl());
-  });
+  window.addEventListener("popstate", () => warpTo(sceneFromUrl()));
 
-  // Nav links to a section warp to that room instead of scrolling.
-  document.addEventListener("click", (event) => {
-    const link = event.target.closest("a[href^='#']");
-    const target = link?.getAttribute("href").slice(1);
-    if (!isPlaying() || !ROOMS[target]) return;
-    event.preventDefault();
-    if (target !== scene) travelTo(target);
-    stage.scrollIntoView({ block: "nearest" });
-  });
+  /* ---- Start ------------------------------------------------------ */
 
-  /* ---- Game or plain page ----------------------------------------- */
-
-  function setMode(mode) {
-    const playing = mode === "game";
-    document.body.classList.toggle("game-on", playing);
-    game.hidden = !playing;
-    modeToggle.hidden = false;
-    modeToggle.textContent = playing ? "Plain version" : "Play the game";
-    skipLink.textContent = playing ? "Skip the game" : "Skip to content";
-    try {
-      localStorage.setItem("mode", mode);
-    } catch {
-      // Storage can be blocked (e.g. private browsing). The game still works.
-    }
-    if (playing) arrive(sceneFromUrl(), null);
-  }
-
-  modeToggle.addEventListener("click", () => setMode(isPlaying() ? "plain" : "game"));
-  skipLink.addEventListener("click", () => {
-    if (isPlaying()) setMode("plain");
-  });
-
-  let savedMode = "game";
-  try {
-    savedMode = localStorage.getItem("mode") ?? "game";
-  } catch {
-    // Storage blocked: default to the game.
-  }
-  setMode(savedMode);
+  document.body.classList.add("game-on");
+  game.hidden = false;
+  arrive(sceneFromUrl(), null);
 }

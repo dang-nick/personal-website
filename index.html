@@ -16,25 +16,10 @@
   <script type="module" src="js/game.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-
-  <header class="site-header">
-    <nav class="site-nav container" aria-label="Main">
-      <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#work">Work</a></li>
-        <li><a href="https://www.linkedin.com/in/nicholasvdang/">LinkedIn</a></li>
-        <!-- Shown by js/game.js: switches between the game and the plain page. -->
-        <li><button class="mode-toggle" type="button" hidden>Play the game</button></li>
-      </ul>
-    </nav>
-  </header>
-
   <!-- The game ---------------------------------------------------------
-    A small platform game (js/game.js) that replaces the nav: each pipe
-    leads to one section of the page below. It stays hidden without
-    JavaScript, so everyone still gets the plain page.
+    A small platform game (js/game.js) is the only way around the site:
+    each pipe leads to one section of the page below. If JavaScript fails
+    to load, the game stays hidden and every section is shown instead.
     --x and --y place a label in canvas pixels (the canvas is 256 x 144).
   -->
   <section class="game" aria-label="Game: walk to a pipe to open About, Projects or Work" hidden>
@@ -43,7 +28,7 @@
 
       <div class="game-text" data-scene-text="landing">
         <p class="game-title">Nicholas Dang</p>
-        <p class="game-subtitle">Pick a pipe</p>
+        <p class="game-subtitle">Software Engineer</p>
         <span class="pipe-label" style="--x: 64; --y: 76">About</span>
         <span class="pipe-label" style="--x: 128; --y: 68">Projects</span>
         <span class="pipe-label" style="--x: 192; --y: 76">Work</span>
@@ -67,7 +52,7 @@
     <p class="game-help help-touch">Stand on a pipe and press ▼ to go in.</p>
 
     <!-- Touch buttons for phones and tablets. Hidden from screen readers,
-         which use the keyboard or the plain version instead. -->
+         which use the keyboard instead. -->
     <div class="touch-controls" aria-hidden="true">
       <div class="touch-pad">
         <button type="button" tabindex="-1" data-action="left">◀</button>
@@ -153,17 +138,31 @@
 
       <ol class="work-list entry-list">
         <li>
-          <p class="meta"><time datetime="2024-01">2024</time> – now</p>
+          <p class="meta"><time datetime="2025-05">May 2025</time> – now</p>
           <div>
-            <h3>Job title, Company</h3>
-            <p>What you worked on and what changed because of it, in one or two sentences.</p>
+            <h3>Product Support Analyst</h3>
+            <p>Flint Hills Resources</p>
           </div>
         </li>
         <li>
-          <p class="meta"><time datetime="2021-06">2021</time> – <time datetime="2023-12">2023</time></p>
+          <p class="meta"><time datetime="2024-06">Jun 2024</time> – <time datetime="2025-03">Mar 2025</time></p>
           <div>
-            <h3>Job title, Company</h3>
-            <p>What you worked on and what changed because of it, in one or two sentences.</p>
+            <h3>Software Developer</h3>
+            <p>Textron Aviation</p>
+          </div>
+        </li>
+        <li>
+          <p class="meta"><time datetime="2023-09">Sep 2023</time> – <time datetime="2024-05">May 2024</time></p>
+          <div>
+            <h3>Software Developer (Co-op)</h3>
+            <p>Textron Aviation</p>
+          </div>
+        </li>
+        <li>
+          <p class="meta"><time datetime="2023-05">May 2023</time> – <time datetime="2023-08">Aug 2023</time></p>
+          <div>
+            <h3>Software Developer Intern</h3>
+            <p>Textron Aviation</p>
           </div>
         </li>
       </ol>
