@@ -51,14 +51,20 @@ const SCENE_COLORS = {
   daySkyHaze: "#9cc8ea",
   cloud: "#ffffff",
   cloudShade: "#d6e6f5",
-  farHill: "#6fae5c",
-  tree: "#2e6b35",
-  treeDark: "#21502a",
-  rough: "#3f8f3f",
-  fairway: "#4fa64a",
-  fairwayDark: "#45983f",
-  fairwayLight: "#7cc96a",
-  puttingGreen: "#8fd16a",
+  farHill: "#8fbfa6",
+  trunk: "#6b4a2f",
+  leaf: "#2f6e2f",
+  leafLight: "#4a9440",
+  leafDark: "#1f4f24",
+  pine: "#1f5a3a",
+  rough: "#3b7a33",
+  fairway: "#74c850",
+  fairwayDark: "#66b944",
+  puttingGreen: "#b0e68a",
+  turf: "#5aa83f",
+  turfLight: "#8ad36a",
+  soil: "#6b4a2f",
+  soilDark: "#4e3522",
   sand: "#e8d9a0",
   sandDark: "#cdbb7d",
   flag: "#e0332f",
@@ -124,13 +130,18 @@ export function drawAbout(paint, frame, stops) {
   ]);
   [[6, 14], [198, 22], [146, 50], [62, 58]].forEach(([x, y]) => drawCloud(paint, x, y));
   drawHills(paint);
-  drawTreeLine(paint);
 
-  // The rough between the trees and the fairway, with a sand bunker in it
-  paint.block(0, 116, WIDTH, GROUND_Y - 116, SCENE_COLORS.rough);
-  drawBunker(paint, 64, 120);
-  drawFlagGreen(paint, frame, 172, 116);
-  drawFairway(paint);
+  // From back to front: the rough, the hole (fairway, sand, green), then
+  // trees on both sides. Each grass is a clearly different green.
+  paint.block(0, 112, WIDTH, GROUND_Y - 112, SCENE_COLORS.rough);
+  drawFairway(paint, 56, 120, 116);
+  drawBunker(paint, 148, 115);
+  drawFlagGreen(paint, frame, 182, 114);
+  [[0, "round"], [16, "pine"], [30, "round"], [222, "pine"], [236, "round"]].forEach(
+    ([x, kind]) => (kind === "pine" ? drawPine(paint, x, 116) : drawRoundTree(paint, x, 116)),
+  );
+
+  drawTurfGround(paint);
 
   // The tee box: two markers and a ball sitting on a tee
   drawTeeMarker(paint, 100);
@@ -149,53 +160,80 @@ function drawCloud(paint, x, y) {
   block(x + 2, y + 7, 18, 1, SCENE_COLORS.cloudShade);
 }
 
-// Soft rolling hills far away. Two sine waves added together give each
+// Soft, hazy hills far away. Two sine waves added together give each
 // column of pixels a height.
 function drawHills(paint) {
   for (let x = 0; x < WIDTH; x++) {
-    const top = Math.round(98 - 6 * Math.sin(x / 28) - 3 * Math.sin(x / 11 + 1));
+    const top = Math.round(100 - 6 * Math.sin(x / 28) - 3 * Math.sin(x / 11 + 1));
     paint.block(x, top, 1, GROUND_Y - top, SCENE_COLORS.farHill);
   }
 }
 
-// A row of round trees. The gap in the middle leaves room to see the flag.
-function drawTreeLine(paint) {
+// A leafy tree: a brown trunk under a round canopy, lit from the top left.
+function drawRoundTree(paint, x, groundY) {
   const { block } = paint;
-  for (let x = -4; x < WIDTH; x += 9) {
-    if (x > 150 && x < 190) continue;
-    const top = 104 + ((x * 7) % 5); // a fixed pattern of heights
-    block(x + 1, top, 7, 1, SCENE_COLORS.tree);
-    block(x, top + 1, 9, 11, SCENE_COLORS.tree);
-    block(x + 6, top + 2, 3, 10, SCENE_COLORS.treeDark); // shade on one side
+  block(x + 6, groundY - 8, 3, 8, SCENE_COLORS.trunk);
+  const rows = [6, 10, 12, 14, 14, 14, 14, 12, 10, 6]; // canopy width per row
+  rows.forEach((width, i) => {
+    const left = x + 7 - width / 2;
+    const y = groundY - 7 - rows.length + i; // sits on top of the trunk
+    block(left, y, width, 1, SCENE_COLORS.leaf);
+    block(left + width - 3, y, 3, 1, SCENE_COLORS.leafDark);
+  });
+  block(x + 3, groundY - 16, 4, 2, SCENE_COLORS.leafLight);
+}
+
+// A tall pine: stacked triangles of needles on a short trunk.
+function drawPine(paint, x, groundY) {
+  const { block } = paint;
+  block(x + 4, groundY - 4, 2, 4, SCENE_COLORS.trunk);
+  for (let i = 0; i < 26; i++) {
+    const width = 1 + (i % 9) + Math.floor(i / 9) * 1;
+    block(x + 5 - Math.ceil(width / 2), groundY - 30 + i, width, 1, SCENE_COLORS.pine);
   }
+}
+
+// The fairway: short mowed grass in light and dark stripes, with rounded
+// ends, running from the tee toward the green.
+function drawFairway(paint, left, right, y) {
+  const { block } = paint;
+  for (let x = left; x < right; x += 8) {
+    const color = ((x - left) / 8) % 2 === 0 ? SCENE_COLORS.fairway : SCENE_COLORS.fairwayDark;
+    block(x, y, Math.min(8, right - x), 10, color);
+  }
+  block(left - 2, y + 2, 2, 6, SCENE_COLORS.fairway);
 }
 
 function drawBunker(paint, x, y) {
   const { block } = paint;
-  block(x + 3, y, 18, 1, SCENE_COLORS.sand);
-  block(x, y + 1, 24, 3, SCENE_COLORS.sand);
-  block(x + 3, y + 4, 18, 1, SCENE_COLORS.sandDark);
+  block(x + 2, y, 12, 1, SCENE_COLORS.sand);
+  block(x, y + 1, 16, 2, SCENE_COLORS.sand);
+  block(x + 2, y + 3, 12, 1, SCENE_COLORS.sandDark);
 }
 
-// The putting green far away, with a flag that flaps every few frames.
+// The putting green, the lightest grass of all, with a flag that flaps
+// every few frames.
 function drawFlagGreen(paint, frame, x, y) {
   const { block } = paint;
-  block(x - 10, y, 20, 1, SCENE_COLORS.puttingGreen);
-  block(x - 13, y + 1, 26, 2, SCENE_COLORS.puttingGreen);
-  block(x, y - 14, 1, 15, SCENE_COLORS.cloud); // flagstick
+  block(x - 14, y, 28, 1, SCENE_COLORS.puttingGreen);
+  block(x - 18, y + 1, 36, 3, SCENE_COLORS.puttingGreen);
+  block(x - 14, y + 4, 28, 1, SCENE_COLORS.puttingGreen);
+  block(x, y - 14, 1, 16, SCENE_COLORS.cloud); // flagstick
   const flap = Math.floor(frame / 20) % 2;
   block(x + 1, y - 14, 5, 2, SCENE_COLORS.flag);
   block(x + 1, y - 12, 3 + flap * 2, 2, SCENE_COLORS.flag);
 }
 
-// Mowed grass: wide stripes in two greens, with a light edge on top.
-function drawFairway(paint) {
+// The ground the player walks on: a strip of grass on top of brown soil.
+function drawTurfGround(paint) {
   const { block } = paint;
-  for (let x = 0; x < WIDTH; x += 16) {
-    const color = (x / 16) % 2 === 0 ? SCENE_COLORS.fairway : SCENE_COLORS.fairwayDark;
-    block(x, GROUND_Y, 16, HEIGHT - GROUND_Y, color);
+  block(0, GROUND_Y, WIDTH, HEIGHT - GROUND_Y, SCENE_COLORS.soil);
+  block(0, GROUND_Y, WIDTH, 4, SCENE_COLORS.turf);
+  block(0, GROUND_Y, WIDTH, 1, SCENE_COLORS.turfLight);
+  for (let x = 2; x < WIDTH; x += 6) block(x, GROUND_Y + 4, 2, 1, SCENE_COLORS.turf); // grass edge
+  for (let x = 5; x < WIDTH; x += 13) {
+    block(x, GROUND_Y + 8 + (x % 4) * 2, 2, 1, SCENE_COLORS.soilDark);
   }
-  block(0, GROUND_Y, WIDTH, 1, SCENE_COLORS.fairwayLight);
 }
 
 // A red ball-shaped tee marker sitting on the grass.
@@ -205,39 +243,43 @@ function drawTeeMarker(paint, x) {
 }
 
 /*
-  The sign at the tee of a hole: a dark green board in a wooden frame.
-  On the left is the hole number and one yardage line per tee color; on
-  the right is a little map of the hole (tee, fairway, water, sand, green).
+  The sign at the tee of a hole: a cream board in a wooden frame with a
+  little roof. On the left is the hole number and one yardage line per
+  tee color; on the right is a small map of the hole.
 */
 function drawHoleSign(paint, x) {
   const { block } = paint;
-  const top = GROUND_Y - 34;
+  const top = GROUND_Y - 32;
+  const ink = SCENE_COLORS.signGreen;
 
-  block(x - 12, GROUND_Y - 14, 2, 14, SCENE_COLORS.deskDark); // posts
-  block(x + 10, GROUND_Y - 14, 2, 14, SCENE_COLORS.deskDark);
-  block(x - 15, top, 30, 22, SCENE_COLORS.deskDark); // frame
-  block(x - 14, top + 1, 28, 20, SCENE_COLORS.signGreen);
+  block(x - 17, top - 3, 34, 2, SCENE_COLORS.deskDark); // roof
+  block(x - 15, top - 1, 30, 1, SCENE_COLORS.deskDark);
+  block(x - 12, top + 20, 3, GROUND_Y - top - 20, SCENE_COLORS.deskDark); // posts
+  block(x + 9, top + 20, 3, GROUND_Y - top - 20, SCENE_COLORS.deskDark);
+  block(x - 15, top, 30, 21, SCENE_COLORS.deskDark); // frame
+  block(x - 14, top + 1, 28, 19, SCENE_COLORS.cream);
 
   // Hole number "1"
-  block(x - 10, top + 3, 1, 7, SCENE_COLORS.cream);
-  block(x - 11, top + 4, 1, 1, SCENE_COLORS.cream);
-  block(x - 11, top + 9, 3, 1, SCENE_COLORS.cream);
+  block(x - 10, top + 3, 2, 7, ink);
+  block(x - 11, top + 4, 1, 1, ink);
+  block(x - 11, top + 9, 4, 1, ink);
 
   // Yardages: a dot in each tee color, then a line for the number
-  ["#111111", SCENE_COLORS.water, SCENE_COLORS.cloud, SCENE_COLORS.flag].forEach((color, i) => {
+  ["#111111", SCENE_COLORS.water, COLORS.yellow, SCENE_COLORS.flag].forEach((color, i) => {
     block(x - 12, top + 12 + i * 2, 1, 1, color);
-    block(x - 10, top + 12 + i * 2, 6, 1, SCENE_COLORS.cream);
+    block(x - 10, top + 12 + i * 2, 6, 1, SCENE_COLORS.deskDark);
   });
 
   // The hole map: a fairway that bends right toward the green
-  block(x + 1, top + 2, 12, 18, SCENE_COLORS.rough);
-  block(x + 3, top + 15, 3, 3, SCENE_COLORS.fairwayLight); // tee
+  block(x, top + 2, 13, 17, ink);
+  block(x + 1, top + 3, 11, 15, SCENE_COLORS.rough);
+  block(x + 3, top + 14, 3, 3, SCENE_COLORS.puttingGreen); // tee
   block(x + 3, top + 8, 4, 6, SCENE_COLORS.fairway);
   block(x + 5, top + 5, 4, 4, SCENE_COLORS.fairway);
   block(x + 7, top + 3, 4, 3, SCENE_COLORS.puttingGreen);
-  block(x + 9, top + 2, 1, 1, SCENE_COLORS.flag);
+  block(x + 9, top + 3, 1, 1, SCENE_COLORS.flag);
   block(x + 1, top + 7, 2, 4, SCENE_COLORS.water);
-  block(x + 8, top + 8, 2, 2, SCENE_COLORS.sand);
+  block(x + 8, top + 9, 2, 2, SCENE_COLORS.sand);
 }
 
 /* ---- Projects: an outdoor construction site at dusk --------------- */
