@@ -35,11 +35,12 @@ const MAX_FALL_SPEED = 6;
 const PIPE_SPEED = 0.75; // sliding in and out of pipes
 const LOADING_TIME = 900; // milliseconds on the black "Loading" screen
 
-// hint is shown under the room's name until you walk up to something.
+// hint (optional) is shown under the room's name until you walk up to
+// something.
 // stopsAt (optional) sets the x of each sign or desk; otherwise they are
 // spread out evenly.
 const ROOMS = {
-  about: { name: "About", hint: "Walk up to the sign or the ball", stopsAt: [76] },
+  about: { name: "About", hint: "", stopsAt: [76] },
   projects: { name: "Projects", hint: "Walk up to the sign" },
   work: { name: "Work", hint: "Walk up to a desk" },
 };
@@ -317,9 +318,10 @@ function startGame() {
     showStop(null);
     ball.state = "tee";
     nearBall = false;
+    const room = ROOMS[target];
     status.textContent = target === "landing"
       ? "Back at the start. Pick a pipe."
-      : `You're in ${ROOMS[target].name}. ${ROOMS[target].hint} to read about it.`;
+      : `You're in ${room.name}.` + (room.hint ? ` ${room.hint} to read about it.` : "");
 
     Object.assign(player, { vx: 0, vy: 0, facing: "right", onGround: false, standingOn: null });
     input.down = false;
