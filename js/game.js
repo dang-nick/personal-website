@@ -87,6 +87,17 @@ const FLIGHT_TIME = 70;
 const CELEBRATE_TIME = 150; // how long "Hole in one!" shows
 
 /*
+  The celebration when the ball goes in: confetti pops out of the cup and
+  flutters down, and a few rockets rise from the hole and burst into
+  sparks. Every piece is a "particle": a pixel with a position, a speed
+  and a life (updates left until it disappears).
+*/
+const PARTY_COLORS = ["#e43b44", "#feae34", "#2ce8f5", "#63c74d", "#ffffff"];
+const CONFETTI_COUNT = 40;
+const ROCKET_DELAYS = [0, 20, 40]; // updates after the ball drops in
+const SPARKS_PER_BURST = 18;
+
+/*
   The club in the golfer's hands, drawn for someone facing right. Each
   pose is a shaft (a line from the grip to the head) and a 2-pixel-wide
   head, in pixels from the top left of the player's sprite. Poses marked
@@ -247,6 +258,7 @@ function startGame() {
   // updates since the swing started.
   const ball = { state: "tee", timer: 0 };
   let nearBall = false;
+  let particles = []; // confetti, rockets and sparks from a hole in one
   let dustX = 0;
   let dustY = 0;
   let warpCount = 0;
@@ -318,6 +330,7 @@ function startGame() {
     showStop(null);
     ball.state = "tee";
     nearBall = false;
+    particles = [];
     const room = ROOMS[target];
     status.textContent = target === "landing"
       ? "Back at the start. Pick a pipe."
@@ -378,6 +391,7 @@ function startGame() {
     if (state === "entering") updateEntering();
     if (state === "arriving") updateArriving();
     if (ball.state !== "tee") updateBall();
+    if (particles.length > 0) updateParticles();
   }
 
   function updatePlay() {
@@ -453,11 +467,94 @@ function startGame() {
       ball.state = "holed";
       roomHint.textContent = "Hole in one!";
       status.textContent = "Hole in one!";
+      if (!reduceMotion) celebrate();
     }
     if (ball.state === "holed" && ball.timer >= holedAt + CELEBRATE_TIME) {
       ball.state = "tee";
       roomHint.textContent = ROOMS[scene].hint;
     }
+  }
+
+  // A random number between min and max.
+  function random(min, max) {
+    return min + Math.random() * (max - min);
+  }
+
+  function randomColor() {
+    return PARTY_COLORS[Math.floor(Math.random() * PARTY_COLORS.length)];
+  }
+
+  function celebrate() {
+    for (let i = 0; i < CONFETTI_COUNT; i++) {
+      particles.push({
+        kind: "confetti",
+        x: HOLE.x,
+        y: HOLE.y,
+        vx: random(-1, 1),
+        vy: random(-3, -1.5),
+        life: random(90, 140),
+        color: randomColor(),
+      });
+    }
+    for (const delay of ROCKET_DELAYS) {
+      particles.push({
+        kind: "rocket",
+        x: HOLE.x,
+        y: HOLE.y,
+        vx: random(-0.4, 0.4),
+        vy: random(-3.2, -2.6),
+        wait: delay, // updates before it launches
+        life: Infinity, // it bursts at the top instead
+        color: randomColor(),
+      });
+    }
+  }
+
+  // A rocket bursts into a ring of sparks of its own color.
+  function burst(rocket) {
+    for (let i = 0; i < SPARKS_PER_BURST; i++) {
+      const angle = (i / SPARKS_PER_BURST) * Math.PI * 2;
+      const speed = random(0.8, 1.2);
+      particles.push({
+        kind: "spark",
+        x: rocket.x,
+        y: rocket.y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: random(35, 50),
+        color: rocket.color,
+      });
+    }
+  }
+
+  function updateParticles() {
+    for (const p of particles) {
+      if (p.wait > 0) {
+        p.wait--;
+        continue;
+      }
+      if (p.kind === "confetti") {
+        // Slows to a gentle fall and sways side to side.
+        p.vy = Math.min(p.vy + 0.08, 0.5);
+        p.vx *= 0.96;
+        p.x += p.vx + Math.sin((frame + p.life) / 6) * 0.3;
+      } else if (p.kind === "rocket") {
+        p.vy += 0.05;
+        if (p.vy >= 0) {
+          burst(p);
+          p.life = 0;
+        }
+        p.x += p.vx;
+      } else {
+        // Sparks spread out, slow down and drift a little toward the ground.
+        p.vx *= 0.95;
+        p.vy = p.vy * 0.95 + 0.02;
+        p.x += p.vx;
+      }
+      p.y += p.vy;
+      p.life--;
+    }
+    particles = particles.filter((p) => p.life > 0 && p.y < GROUND_Y);
   }
 
   function overlaps(a, b) {
@@ -526,6 +623,7 @@ function startGame() {
     SCENERY[scene](back, frame, stops);
     drawArrows();
     if (scene === "about") drawBall();
+    drawParticles();
     drawPlayer();
     // Pipes go on top, so the player is hidden while inside one.
     pipes.forEach(drawPipe);
@@ -589,6 +687,23 @@ function startGame() {
     const y = BALL.y + (HOLE.y - BALL.y) * t - 44 * 4 * t * (1 - t); // 44 pixels high at the top
     const size = t < 0.4 ? 2 : 1;
     front.block(Math.round(x), Math.round(y), size, size, white);
+  }
+
+  function drawParticles() {
+    for (const p of particles) {
+      if (p.wait > 0) continue;
+      const x = Math.round(p.x);
+      const y = Math.round(p.y);
+      if (p.kind === "confetti") {
+        // Flips between wide and tall, so it looks like it's tumbling.
+        const wide = Math.floor((frame + p.life) / 8) % 2 === 0;
+        front.block(x, y, wide ? 2 : 1, wide ? 1 : 2, p.color);
+      } else if (p.kind === "rocket") {
+        front.block(x, y, 1, 2, p.color);
+      } else if (p.life > 10 || frame % 2 === 0) {
+        front.block(x, y, 1, 1, p.color); // sparks twinkle out at the end
+      }
+    }
   }
 
   // A green pipe: a 24-wide body with a 28-wide lip at the open end.
