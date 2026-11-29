@@ -35,14 +35,12 @@ const MAX_FALL_SPEED = 6;
 const PIPE_SPEED = 0.75; // sliding in and out of pipes
 const LOADING_TIME = 900; // milliseconds on the black "Loading" screen
 
-// hint (optional) is shown under the room's name until you walk up to
-// something.
 // stopsAt (optional) sets the x of each sign or desk; otherwise they are
 // spread out evenly.
 const ROOMS = {
-  about: { name: "About", hint: "", stopsAt: [76] },
-  projects: { name: "Projects", hint: "Walk up to the sign" },
-  work: { name: "Work", hint: "Walk up to a desk" },
+  about: { name: "About", stopsAt: [76] },
+  projects: { name: "Projects" },
+  work: { name: "Work" },
 };
 
 // A room's stops are spread evenly across the floor between these two
@@ -326,7 +324,7 @@ function startGame() {
     stops = target === "landing" ? [] : findStops(target);
     landingText.hidden = target !== "landing";
     roomName.textContent = ROOMS[target]?.name ?? "";
-    roomHint.textContent = ROOMS[target]?.hint ?? "";
+    roomHint.textContent = "";
     showStop(null);
     ball.state = "tee";
     nearBall = false;
@@ -334,7 +332,7 @@ function startGame() {
     const room = ROOMS[target];
     status.textContent = target === "landing"
       ? "Back at the start. Pick a pipe."
-      : `You're in ${room.name}.` + (room.hint ? ` ${room.hint} to read about it.` : "");
+      : `You're in ${room.name}.`;
 
     Object.assign(player, { vx: 0, vy: 0, facing: "right", onGround: false, standingOn: null });
     input.down = false;
@@ -439,7 +437,7 @@ function startGame() {
       Math.abs(player.x - addressX) <= BALL_REACH;
     if (canSwing !== nearBall) {
       nearBall = canSwing;
-      roomHint.textContent = canSwing ? "Press Enter to swing" : ROOMS[scene].hint;
+      roomHint.textContent = canSwing ? "Press Enter to swing" : "";
     }
     if (input.down && canSwing) {
       Object.assign(player, { x: addressX, vx: 0, facing: "right" });
@@ -471,7 +469,7 @@ function startGame() {
     }
     if (ball.state === "holed" && ball.timer >= holedAt + CELEBRATE_TIME) {
       ball.state = "tee";
-      roomHint.textContent = ROOMS[scene].hint;
+      roomHint.textContent = "";
     }
   }
 
