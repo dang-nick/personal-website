@@ -22,7 +22,7 @@ The home page is a small pixel-art game: walk with **A/D** (or arrow keys), jump
 
 **Preview locally:** run `python3 -m http.server` in this folder and open http://localhost:8000.
 
-**Editing content:** all the text lives in `<main>` in `index.html`. HTML comments show where to add a project or job: copy an existing `<li>` block and change the text. Each `<li>` in a `data-spots` list becomes one sign or desk in its room, spaced out evenly, so adding a job adds a desk.
+**Editing content:** all the text lives in `<main>` in `index.html`. HTML comments show where to add a project or job: copy an existing `<li>` block and change the text. Each `<li>` in a `data-spots` list becomes one sign or desk in its room, spaced out evenly, so adding a workplace adds a desk. More than one job at the same place goes in that desk's `<ul class="roles">` list.
 
 **Editing the game:** the game reads each room's text from the matching `<section>` in `index.html` and shows it in the dialog box. Pipe positions live in `LANDING_PIPES` and `ROOM_PIPES` near the top of `js/game.js`; if you move a pipe, update its label's `--x`/`--y` in `index.html` too.
 

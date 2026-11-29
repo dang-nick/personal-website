@@ -188,6 +188,15 @@ main {
   margin-bottom: 0.25rem;
 }
 
+/* Several jobs at one workplace: each title with its dates under it. */
+.roles li + li {
+  margin-top: 0.75rem;
+}
+
+.roles .meta {
+  margin-bottom: 0;
+}
+
 /* Work history: dates sit in a left column on wider screens. */
 @media (min-width: 40rem) {
   .work-list > li {
@@ -360,6 +369,22 @@ body[data-scene="work"] .game-room-hint {
 
 .game-dialog a {
   color: #8fdc6a;
+}
+
+/* Several jobs in one dialog: tighter lines so it still fits inside the
+   game on a small phone. */
+.game-dialog .roles {
+  line-height: 1.25;
+}
+
+.game-dialog .roles li + li {
+  margin-top: 0.3em;
+}
+
+/* Each role already shows its own dates, so the workplace's overall
+   date range would only repeat them in the small dialog. */
+.game-dialog > .meta:has(+ div .roles) {
+  display: none;
 }
 
 /* The black screen between scenes. The dots appear one at a time. */
