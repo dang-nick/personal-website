@@ -334,7 +334,7 @@ body[data-scene="work"] .game-room-hint {
   outline: var(--px) solid #000;
   background: #0b0b14;
   color: #e8ece9;
-  font-size: max(12px, calc(4.5 * var(--px)));
+  font-size: max(11px, calc(4.5 * var(--px)));
   line-height: 1.45;
 }
 
