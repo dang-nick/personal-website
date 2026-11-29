@@ -5,8 +5,9 @@
 
     Walk:          A / D or the left / right arrows
     Jump:          W, the up arrow or Space
-    Enter a pipe:  stand on it and press S or the down arrow
+    Enter a pipe:  stand on it and press S, the down arrow or Enter
     Leave a room:  the pipe on the right, or Escape
+    Hit the ball:  in About, walk up to it and press S, the down arrow or Enter
 
   Each pipe leads to a "room" (About, Projects or Work). Every room has a
   few stops, one for each <li> in that section of index.html: a sign or a
@@ -34,13 +35,12 @@ const MAX_FALL_SPEED = 6;
 const PIPE_SPEED = 0.75; // sliding in and out of pipes
 const LOADING_TIME = 900; // milliseconds on the black "Loading" screen
 
-// hint is shown under the room's name until you walk up to something.
 // stopsAt (optional) sets the x of each sign or desk; otherwise they are
 // spread out evenly.
 const ROOMS = {
-  about: { name: "About", hint: "Walk up to the sign", stopsAt: [76] },
-  projects: { name: "Projects", hint: "Walk up to the sign" },
-  work: { name: "Work", hint: "Walk up to a desk" },
+  about: { name: "About", stopsAt: [76] },
+  projects: { name: "Projects" },
+  work: { name: "Work" },
 };
 
 // A room's stops are spread evenly across the floor between these two
@@ -70,6 +70,44 @@ const ROOM_PIPES = [
   { center: 40, height: 28, ceiling: true },
   { center: 216, height: 24, target: "landing" },
 ];
+
+/*
+  Golf, in About. Walk up to the ball on the tee and press Enter (S or
+  the down arrow) to swing. The ball flies over the pond and drops into
+  the hole by the flag. Times are in updates (60 a second).
+*/
+const BALL = { x: 113, y: GROUND_Y - 3 }; // top left of the ball on the tee
+const HOLE = { x: 173, y: 110 }; // where the ball drops in, by the flag
+const BALL_REACH = 8; // how close you need to be to swing
+const SWING_TIME = 48;
+const IMPACT_TIME = 22; // when, in the swing, the club hits the ball
+const FLIGHT_TIME = 70;
+const CELEBRATE_TIME = 150; // how long "Hole in one!" shows
+
+/*
+  The celebration when the ball goes in: confetti pops out of the cup and
+  flutters down, and a few rockets rise from the hole and burst into
+  sparks. Every piece is a "particle": a pixel with a position, a speed
+  and a life (updates left until it disappears).
+*/
+const PARTY_COLORS = ["#e43b44", "#feae34", "#2ce8f5", "#63c74d", "#ffffff"];
+const CONFETTI_COUNT = 40;
+const ROCKET_DELAYS = [0, 20, 40]; // updates after the ball drops in
+const SPARKS_PER_BURST = 18;
+
+/*
+  The club in the golfer's hands, drawn for someone facing right. Each
+  pose is a shaft (a line from the grip to the head) and a 2-pixel-wide
+  head, in pixels from the top left of the player's sprite. Poses marked
+  behind are drawn behind the player, so the club looks like it's over
+  the shoulder instead of across the face.
+*/
+const CLUB = {
+  shoulder: { grip: [11, 9], head: [-2, 3], behind: true }, // carried
+  address: { grip: [10, 10], head: [12, 15] }, // resting behind the ball
+  back: { grip: [9, 8], head: [0, 0], behind: true }, // swung up behind
+  through: { grip: [10, 9], head: [14, 2] }, // follow-through
+};
 
 /*
   The player, 12 x 16 pixels, facing right. A body (head and shirt) sits
@@ -167,6 +205,7 @@ const KEYS = {
   " ": "jump",
   s: "down",
   arrowdown: "down",
+  enter: "down",
 };
 
 const game = document.querySelector(".game");
@@ -207,12 +246,17 @@ function startGame() {
   let pipes = [];
   let stops = []; // { x, item }: where each stop is, and its <li>
   let nearStop = null; // the stop the player is standing at, if any
-  let state = "play"; // "play", "entering", "loading" or "arriving"
+  let state = "play"; // "play", "swinging", "entering", "loading" or "arriving"
   let activePipe = null; // the pipe being entered or come out of
   let frame = 0;
   let jumpBuffer = 0;
   let coyoteTime = 0;
   let dustTimer = 0;
+  // The golf ball: "tee" (waiting), "flying" or "holed". timer counts the
+  // updates since the swing started.
+  const ball = { state: "tee", timer: 0 };
+  let nearBall = false;
+  let particles = []; // confetti, rockets and sparks from a hole in one
   let dustX = 0;
   let dustY = 0;
   let warpCount = 0;
@@ -280,11 +324,15 @@ function startGame() {
     stops = target === "landing" ? [] : findStops(target);
     landingText.hidden = target !== "landing";
     roomName.textContent = ROOMS[target]?.name ?? "";
-    roomHint.textContent = ROOMS[target]?.hint ?? "";
+    roomHint.textContent = "";
     showStop(null);
+    ball.state = "tee";
+    nearBall = false;
+    particles = [];
+    const room = ROOMS[target];
     status.textContent = target === "landing"
       ? "Back at the start. Pick a pipe."
-      : `You're in ${ROOMS[target].name}. ${ROOMS[target].hint} to read about it.`;
+      : `You're in ${room.name}.`;
 
     Object.assign(player, { vx: 0, vy: 0, facing: "right", onGround: false, standingOn: null });
     input.down = false;
@@ -337,8 +385,11 @@ function startGame() {
     frame++;
     if (dustTimer > 0) dustTimer--;
     if (state === "play") updatePlay();
+    if (state === "swinging") updateSwing();
     if (state === "entering") updateEntering();
     if (state === "arriving") updateArriving();
+    if (ball.state !== "tee") updateBall();
+    if (particles.length > 0) updateParticles();
   }
 
   function updatePlay() {
@@ -380,7 +431,128 @@ function startGame() {
     const stop = stops.find((s) => Math.abs(s.x - middle) <= STOP_REACH) ?? null;
     if (stop !== nearStop) showStop(stop);
 
+    // The golfer's club rests just left of the ball when they stand here.
+    const addressX = BALL.x - 13;
+    const canSwing = scene === "about" && ball.state === "tee" && player.onGround &&
+      Math.abs(player.x - addressX) <= BALL_REACH;
+    if (canSwing !== nearBall) {
+      nearBall = canSwing;
+      roomHint.textContent = canSwing ? "Press Enter to swing" : "";
+    }
+    if (input.down && canSwing) {
+      Object.assign(player, { x: addressX, vx: 0, facing: "right" });
+      ball.state = "flying";
+      ball.timer = 0;
+      nearBall = false;
+      roomHint.textContent = "Fore!";
+      state = "swinging";
+    }
+
     if (input.down && player.standingOn?.target) enterPipe(player.standingOn);
+  }
+
+  // The swing holds the player still; play carries on once it's done.
+  function updateSwing() {
+    if (ball.timer >= SWING_TIME) state = "play";
+  }
+
+  // The ball leaves the tee at impact, flies for FLIGHT_TIME and drops
+  // in the hole. After a short celebration a new ball is on the tee.
+  function updateBall() {
+    ball.timer++;
+    const holedAt = reduceMotion ? IMPACT_TIME : IMPACT_TIME + FLIGHT_TIME;
+    if (ball.state === "flying" && ball.timer >= holedAt) {
+      ball.state = "holed";
+      roomHint.textContent = "Hole in one!";
+      status.textContent = "Hole in one!";
+      if (!reduceMotion) celebrate();
+    }
+    if (ball.state === "holed" && ball.timer >= holedAt + CELEBRATE_TIME) {
+      ball.state = "tee";
+      roomHint.textContent = "";
+    }
+  }
+
+  // A random number between min and max.
+  function random(min, max) {
+    return min + Math.random() * (max - min);
+  }
+
+  function randomColor() {
+    return PARTY_COLORS[Math.floor(Math.random() * PARTY_COLORS.length)];
+  }
+
+  function celebrate() {
+    for (let i = 0; i < CONFETTI_COUNT; i++) {
+      particles.push({
+        kind: "confetti",
+        x: HOLE.x,
+        y: HOLE.y,
+        vx: random(-1, 1),
+        vy: random(-3, -1.5),
+        life: random(90, 140),
+        color: randomColor(),
+      });
+    }
+    for (const delay of ROCKET_DELAYS) {
+      particles.push({
+        kind: "rocket",
+        x: HOLE.x,
+        y: HOLE.y,
+        vx: random(-0.4, 0.4),
+        vy: random(-3.2, -2.6),
+        wait: delay, // updates before it launches
+        life: Infinity, // it bursts at the top instead
+        color: randomColor(),
+      });
+    }
+  }
+
+  // A rocket bursts into a ring of sparks of its own color.
+  function burst(rocket) {
+    for (let i = 0; i < SPARKS_PER_BURST; i++) {
+      const angle = (i / SPARKS_PER_BURST) * Math.PI * 2;
+      const speed = random(0.8, 1.2);
+      particles.push({
+        kind: "spark",
+        x: rocket.x,
+        y: rocket.y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: random(35, 50),
+        color: rocket.color,
+      });
+    }
+  }
+
+  function updateParticles() {
+    for (const p of particles) {
+      if (p.wait > 0) {
+        p.wait--;
+        continue;
+      }
+      if (p.kind === "confetti") {
+        // Slows to a gentle fall and sways side to side.
+        p.vy = Math.min(p.vy + 0.08, 0.5);
+        p.vx *= 0.96;
+        p.x += p.vx + Math.sin((frame + p.life) / 6) * 0.3;
+      } else if (p.kind === "rocket") {
+        p.vy += 0.05;
+        if (p.vy >= 0) {
+          burst(p);
+          p.life = 0;
+        }
+        p.x += p.vx;
+      } else {
+        // Sparks spread out, slow down and drift a little toward the ground.
+        p.vx *= 0.95;
+        p.vy = p.vy * 0.95 + 0.02;
+        p.x += p.vx;
+      }
+      p.y += p.vy;
+      p.life--;
+    }
+    particles = particles.filter((p) => p.life > 0 && p.y < GROUND_Y);
   }
 
   function overlaps(a, b) {
@@ -448,6 +620,8 @@ function startGame() {
     }
     SCENERY[scene](back, frame, stops);
     drawArrows();
+    if (scene === "about") drawBall();
+    drawParticles();
     drawPlayer();
     // Pipes go on top, so the player is hidden while inside one.
     pipes.forEach(drawPipe);
@@ -470,7 +644,64 @@ function startGame() {
     if (state === "play" && !player.onGround) pose = poses.apart;
     else if (player.vx !== 0) pose = Math.floor(player.walked / 6) % 2 ? poses.apart : poses.together;
     // The sprite is 12 wide and the player's body is 10, so shift by 1.
-    front.sprite(pose, Math.round(player.x) - 1, Math.round(player.y));
+    const spriteX = Math.round(player.x) - 1;
+    const spriteY = Math.round(player.y);
+    const club = scene === "about" ? pickClub() : null;
+    if (club?.behind) drawClub(club, spriteX, spriteY);
+    front.sprite(pose, spriteX, spriteY);
+    if (club && !club.behind) drawClub(club, spriteX, spriteY);
+  }
+
+  // Carried over the shoulder, and lined up behind the ball when close.
+  function pickClub() {
+    if (state !== "swinging") return nearBall ? CLUB.address : CLUB.shoulder;
+    if (ball.timer < IMPACT_TIME - 4) return CLUB.back;
+    if (ball.timer > IMPACT_TIME + 4) return CLUB.through;
+    return CLUB.address;
+  }
+
+  function drawClub(club, spriteX, spriteY) {
+    // Facing left, flip each x across the 12-pixel-wide sprite.
+    const flip = (x) => (player.facing === "left" ? 11 - x : x);
+    const [gripX, gripY] = club.grip;
+    const [headX, headY] = club.head;
+    front.line(spriteX + flip(gripX), spriteY + gripY, spriteX + flip(headX), spriteY + headY, COLORS.boot);
+    const headLeft = player.facing === "left" ? flip(headX) - 1 : headX;
+    front.block(spriteX + headLeft, spriteY + headY, 2, 1, COLORS.dustShade);
+  }
+
+  // The ball sits on the tee until it's hit. In flight it moves along an
+  // arc toward the hole and shrinks as it goes farther away.
+  function drawBall() {
+    const white = "#ffffff";
+    const flying = ball.state === "flying" && ball.timer >= IMPACT_TIME && !reduceMotion;
+    if (ball.state === "tee" || (ball.state === "flying" && !flying)) {
+      front.block(BALL.x, BALL.y, 2, 2, white);
+      return;
+    }
+    if (!flying) return; // in the hole
+    const t = (ball.timer - IMPACT_TIME) / FLIGHT_TIME; // 0 at the tee, 1 at the hole
+    const x = BALL.x + (HOLE.x - BALL.x) * t;
+    const y = BALL.y + (HOLE.y - BALL.y) * t - 44 * 4 * t * (1 - t); // 44 pixels high at the top
+    const size = t < 0.4 ? 2 : 1;
+    front.block(Math.round(x), Math.round(y), size, size, white);
+  }
+
+  function drawParticles() {
+    for (const p of particles) {
+      if (p.wait > 0) continue;
+      const x = Math.round(p.x);
+      const y = Math.round(p.y);
+      if (p.kind === "confetti") {
+        // Flips between wide and tall, so it looks like it's tumbling.
+        const wide = Math.floor((frame + p.life) / 8) % 2 === 0;
+        front.block(x, y, wide ? 2 : 1, wide ? 1 : 2, p.color);
+      } else if (p.kind === "rocket") {
+        front.block(x, y, 1, 2, p.color);
+      } else if (p.life > 10 || frame % 2 === 0) {
+        front.block(x, y, 1, 1, p.color); // sparks twinkle out at the end
+      }
+    }
   }
 
   // A green pipe: a 24-wide body with a 28-wide lip at the open end.
@@ -537,9 +768,10 @@ function startGame() {
 
     const action = KEYS[event.key.toLowerCase()];
     if (!action) return;
-    // Space still clicks a focused link or button, and keys scroll the
-    // page as normal once the game is scrolled out of view.
-    if (pressed && event.key === " " && event.target.closest?.("a, button, summary")) return;
+    // Space and Enter still click a focused link or button, and keys scroll
+    // the page as normal once the game is scrolled out of view.
+    const clicksFocused = event.key === " " || event.key === "Enter";
+    if (pressed && clicksFocused && event.target.closest?.("a, button, summary")) return;
     if (pressed && !stageVisible) return;
 
     press(action, pressed);

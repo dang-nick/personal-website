@@ -7,7 +7,7 @@ This is the source code for Nick's website. It is also an opportunity for me to 
 
 Plain HTML, CSS and a little vanilla JavaScript. No framework, no build step.
 
-The home page is a small pixel-art game: walk with **A/D** (or arrow keys), jump with **W/Space**, stand on a pipe and press **S** (or down arrow) to go into About, Projects or Work. **Esc** returns to the start. Phones get Game Boy style buttons at the bottom of the screen: left and right, Jump, and Enter to go into a pipe. The game is the only navigation. Inside a room, walk up to a sign or desk and its text appears in a dialog box at the top of the game. If JavaScript fails to load, the page shows every section as plain text instead.
+The home page is a small pixel-art game: walk with **A/D** (or arrow keys), jump with **W/Space**, stand on a pipe and press **S** (or down arrow) to go into About, Projects or Work. **Esc** returns to the start. Phones get Game Boy style buttons at the bottom of the screen: left and right, Jump, and Enter to go into a pipe. The game is the only navigation. Inside a room, walk up to a sign or desk and its text appears in a dialog box at the top of the game. On the golf course in About, walk up to the ball and press **S** (or Enter on a phone) to hit it into the hole. If JavaScript fails to load, the page shows every section as plain text instead.
 
 | File | What it holds |
 | --- | --- |
@@ -22,7 +22,7 @@ The home page is a small pixel-art game: walk with **A/D** (or arrow keys), jump
 
 **Preview locally:** run `python3 -m http.server` in this folder and open http://localhost:8000.
 
-**Editing content:** all the text lives in `<main>` in `index.html`. HTML comments show where to add a project or job: copy an existing `<li>` block and change the text. Each `<li>` in a `data-spots` list becomes one sign or desk in its room, spaced out evenly, so adding a job adds a desk.
+**Editing content:** all the text lives in `<main>` in `index.html`. HTML comments show where to add a project or job: copy an existing `<li>` block and change the text. Each `<li>` in a `data-spots` list becomes one sign or desk in its room, spaced out evenly, so adding a workplace adds a desk. Each job at that place (even if there's only one) goes in the desk's `<ul class="roles">` list with its title and dates.
 
 **Editing the game:** the game reads each room's text from the matching `<section>` in `index.html` and shows it in the dialog box. Pipe positions live in `LANDING_PIPES` and `ROOM_PIPES` near the top of `js/game.js`; if you move a pipe, update its label's `--x`/`--y` in `index.html` too.
 

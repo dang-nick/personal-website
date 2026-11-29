@@ -152,10 +152,10 @@ export function drawAbout(paint, frame, stops) {
 
   drawTurfGround(paint);
 
-  // The tee box, right of the sign: two blue markers and a ball on a tee
+  // The tee box, right of the sign: two blue markers and a tee. The
+  // ball on it is drawn by game.js, since you can hit it.
   drawTeeMarker(paint, 98);
   drawTeeMarker(paint, 128);
-  paint.block(113, GROUND_Y - 3, 2, 2, SCENE_COLORS.cloud);
   paint.block(113, GROUND_Y - 1, 2, 1, SCENE_COLORS.desk);
   drawStandBag(paint, 142);
 
